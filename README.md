@@ -37,19 +37,27 @@ Paste the following inside the projects array, above the first project. Replace 
 - Use a unique lowercase ID with no spaces. Keep the same ID over time so old links work.
 - Choose embedded, vlsi or robotics for the field.
 - For a project without public code, remove the repo line. For two repositories, add a second property named second using the same owner/repository format.
-- Optional **media** is an array of image objects with a local `src`, descriptive `alt` text and a `caption`. The first image appears on project cards; the detail page adds selectable thumbnails and an enlarged image viewer. Keep image paths relative to index.html.
+- Optional **media** is an array of image objects with a local `src`, descriptive `alt` text and a `caption`. The first image appears on project cards and the detail page adds selectable thumbnails and an enlarged image viewer. Keep image paths relative to index.html.
 - Figure choices include board, car, wave, hand, line, brain and battery. The timing, cnn and lights figures have project-specific data or demos.
 - To share a project, use the address shown when you open it, such as project.html?id=ojas.
 
 ## Design files
 
-- **site.js** contains navigation, the interactive engineering-system hero, home-page shortcuts, searchable project gallery, project pages and expanded About story.
+- **site.js** contains navigation, the racing poster and domain scenes, home-page shortcuts, searchable project gallery, project pages and expanded About story.
 - **map.js** powers the searchable domain-based skills lab. **visuals.js** draws the project graphics and interactive demos.
 - **style.css** controls typography, colours and mobile layouts. **icons.js** holds the logo and social icons.
 - **board.webp**, **chip.webp**, **rover.webp** and **car.webp** are illustrative renders. Replace with your own pictures using the same names. The project case studies also use the supplied STA plots and traffic-controller diagram under `assets`.
 
 ## Publish your edits
 
-The personal site is hosted with GitHub Pages at **https://rajvardhan28-ay11.github.io/** from the repository’s `main` branch. Push website changes to `main`; GitHub Pages will publish them automatically. Keep `index.html` at the repository root and preserve relative asset paths.
+The personal site is hosted with GitHub Pages at **https://rajvardhan28-ay11.github.io/** from the repository’s `main` branch. Push website changes to `main`. GitHub Pages will publish them automatically. Keep `index.html` at the repository root and preserve relative asset paths.
 
 The UTRIP academic CV is intentionally excluded from the published site and ignored by Git. The Embedded Systems and VLSI résumés are linked from the site.
+
+
+## Racing theme
+
+- Edit the profile, projects, skills and experience in `portfolio.js`. The home page shows the first three projects. The opening role and short domain descriptions are in `site.js`.
+- The original Formula Student poster in `paddock.webp` illustrates the concept. It is not a photograph of the team car. The illustrated car, chip and robot arm in `motion.js` respond to the page scroll and pointer. Motion follows the device preference and the header pause button.
+- The interactive model in `visuals.js` reads the 8-bit weights and example images in `digits.js`. The browser reproduces the fixed-point reference algorithm. This is a software demonstration. The ECU, display and battery examples explain the signal sequence without connecting to the vehicle.
+- The local Barlow Condensed font is distributed under the license in `Barlow-OFL.txt`.

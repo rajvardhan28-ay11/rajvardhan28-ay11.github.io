@@ -1,12 +1,12 @@
 // Edit this file to update your portfolio. See README.md for examples.
 const profile = {
   name: 'Rajvardhan Singh',
-  intro: 'I build embedded systems, design digital circuits and create intelligent robotic systems.',
+  intro: 'I build firmware for electric race cars, design chips in Verilog and give robots a sense of direction.',
   education: 'Electronics & Communication Engineering, VIT Vellore',
   email: 'rajvardhansingh469@gmail.com',
   linkedin: 'https://www.linkedin.com/in/rajvardhan-singh-8b68a2306/',
-  github: 'https://github.com/rajvardhansingh25',
-  github2: 'https://github.com/rajvardhan28-ay11',
+  github: 'https://github.com/rajvardhan28-ay11',
+  github2: 'https://github.com/rajvardhansingh25',
   documents: [
     ['Embedded systems résumé', 'Rajvardhan_Singh_Resume.pdf'],
     ['VLSI résumé', 'Rajvardhan_Singh_VLSI_Resume.pdf']
@@ -57,12 +57,12 @@ const projects = [
   notes:[
    ['Technical leadership','As Electrical Principal Engineer and Perception Lead, I lead engineering decisions across the vehicle electrical architecture, perception stack, PCB development and cross-team integration.'],
    ['CAN system integration','I define CAN IDs and message content, implement STM32 firmware for transmit and receive paths, validate bus behaviour and isolate integration faults across ECUs.'],
-   ['Rear ECU and startup control','I supervise tractive-system activation logic using TSMS, brake/interlock, CAN shutdown status and Ready-to-Drive requests. RFE and RUN outputs are sequenced with a controlled delay for safe startup.'],
+   ['Rear ECU and startup control','I supervise tractive-system activation logic using TSMS, brake/interlock, CAN shutdown status and Ready-to-Drive requests. RFE and RUN outputs are sequenced with a controlled delay.'],
    ['Motor controller and vehicle testing','I work on BAMOCAR operating states and enable logic, and validate front/rear ECUs, TSAL, battery monitoring and vehicle electrical systems during bring-up and test runs.']
   ]},
  {id:'timing',field:'vlsi',title:'ML for static timing analysis',tech:'Verilog · OpenROAD · Python',figure:'timing',
   repo:'rajvardhan28-ay11/ml-assisted-static-timing-analysis',
-  summary:'An end-to-end ML-assisted STA flow that predicts path slack and identifies critical timing paths across four synthesizable digital designs.',
+  summary:'I used OpenSTA results from four digital designs to train a model that predicts path slack and flags critical paths.',
   metric:['424 timing paths','98.35% classification','4.265 ps MAE'],
   media:[
    {src:'assets/vlsi/actual-vs-predicted.png',alt:'OpenSTA measured slack compared with machine-learning predictions',caption:'Predicted slack tracks OpenSTA results across 424 timing paths.'},
@@ -85,7 +85,7 @@ const projects = [
   metric:['5 motion modes','Live webcam','UDP control'],
   notes:[
    ['Recognising the hand','I used OpenCV and MediaPipe to extract finger positions from live webcam frames and map gestures to forward, reverse, left, right or stop.'],
-   ['Moving the car','I sent the commands over Wi-Fi using UDP. The ESP32 receives the command and sets the motor directions, keeping camera processing on the computer.']
+   ['Moving the car','I sent the commands over Wi-Fi using UDP. I transmitted changes immediately and repeated held commands at 200 ms intervals. The computer handles perception while the ESP32 drives the motors.']
   ]},
  {id:'ecu',field:'embedded',title:'Rear ECU firmware',tech:'STM32H723 · FDCAN · C',figure:'board',
   repo:'rajvardhansingh25/Rear_ECU',second:'rajvardhan28-ay11/Rear_ECU_H723',
@@ -93,7 +93,7 @@ const projects = [
   metric:['STM32H723','FDCAN2','RFE + RUN'],
   notes:[
    ['Inputs and safety state','The firmware supervises TSMS, brake/interlock input, shutdown status received over CAN and Ready-to-Drive requests. CAN message handling prioritises safety-critical vehicle states.'],
-   ['Controlled activation','The ECU manages RFE and RUN outputs and applies a timed delay between RFE and RUN to prevent an uncontrolled startup sequence.'],
+   ['Controlled activation','The ECU manages RFE and RUN outputs and applies a 500 ms delay between RFE and RUN in the H723 implementation.'],
    ['Implementation','The STM32H723 FDCAN peripheral was configured in STM32CubeMX with receive handling, modular firmware structure and deterministic real-time execution in Embedded C.']
   ]},
  {id:'hmi',field:'embedded',title:'CAN / SPI / UART vehicle HMI',tech:'STM32H7 · ESP32 · Nextion',figure:'board',
@@ -106,22 +106,22 @@ const projects = [
   ]},
  {id:'mpp',field:'embedded',title:'Honda Mobile Power Pack CAN system',tech:'STM32 · CAN · BMS · SOC / SOH',figure:'battery',
   repo:'rajvardhan28-ay11/4_MPP',
-  summary:'Internship firmware for receiving and decoding Mobile Power Pack data from four battery packs and presenting battery telemetry through CAN.',
+  summary:'At Electrifuel I wrote STM32 firmware to decode CAN messages from up to four Honda battery packs and display their status over UART.',
   metric:['4 MPP packs','CAN decoding','SOC + SOH'],
   notes:[
    ['Internship objective','During my Embedded Systems internship at Electrifuel, I worked on battery paralleling and hot-swap integration for the Honda Mobile Power Pack project.'],
    ['CAN communication','I helped assign CAN IDs, establish STM32 CAN communication and decode pack voltage, fault and battery status messages received from multiple MPP units.'],
-   ['Battery data','My work includes the BMS firmware path for cell-voltage and error monitoring, CAN reporting and development of state-of-charge and state-of-health calculations.'],
+   ['Battery data','I decoded each pack’s reported state of charge and state of health alongside voltage and fault data. I also worked on local SOC and SOH algorithms in separate BMS firmware.'],
    ['Integration and debugging','I supported PCB bring-up and used CAN, SPI and firmware debugging to isolate hardware and software faults during system integration.']
   ]},
- {id:'cnn',field:'vlsi',title:'CNN accelerator',tech:'Verilog · RTL · MAC',figure:'cnn',
+ {id:'cnn',field:'vlsi',title:'FPGA CNN accelerator',tech:'Verilog · RTL · MAC',figure:'cnn',
   repo:'rajvardhan28-ay11/FPGA-CNN-Digit-Recognition',
-  summary:'A streaming Verilog-2005 CNN accelerator for handwritten-digit classification with parallel convolution and MAC-based dense layers.',
-  metric:['96.94% quantized accuracy','784-pixel input','14 RTL frames'],
+  summary:'A streaming Verilog-2005 FPGA CNN accelerator for handwritten-digit classification with parallel convolution and MAC-based dense layers.',
+  metric:['96.94% quantized accuracy','784-pixel input','14 reference frames'],
   notes:[
    ['Streaming datapath','The RTL architecture processes 784 unsigned pixels, builds 676 valid 3×3 windows and computes four convolution feature maps with registered signed sums.'],
-   ['Quantized model','The exported 8-bit model achieved 96.94% accuracy on 360 holdout images. All 359 integer predictions agreed with the floating-point model in the verification set.'],
-   ['Independent verification','Four convolution outputs, ReLU quantization, 2×2 max pooling and ten parallel MAC scores are organized as one self-checking RTL flow. HDL simulation has passed independent Python and RTL reference checks; hardware timing and FPGA implementation remain clearly separated from completed software verification.']
+   ['Quantized model','The exported 8-bit model achieved 96.94% accuracy on 360 holdout images. The integer model agreed with the floating-point model on 359 of 360 images.'],
+   ['Independent verification','Four convolution outputs, ReLU quantization, 2×2 max pooling and ten parallel MAC scores are organized as one self-checking RTL flow. I compared the Python reference and streaming model on 14 frames. HDL simulation, synthesis and on-board testing are separate verification steps.']
   ]},
  {id:'line',field:'robotics',title:'High-speed line follower',tech:'ESP32 · PID · KTIR0711S',figure:'line',
   summary:'I used an infrared array to estimate the robot’s position and steer it through curves.',
@@ -138,11 +138,11 @@ const projects = [
   ]},
  {id:'traffic',field:'vlsi',title:'Three-way traffic controller',tech:'Verilog · Finite state machine',figure:'lights',
   repo:'rajvardhan28-ay11/Verilog-Traffic-Control-FSM',
-  summary:'A synthesizable Verilog finite-state machine that safely sequences a three-road junction with mutually exclusive green phases.',
+  summary:'I designed a six-state controller for a T-junction, coordinating four signal groups in Verilog.',
   media:[{src:'assets/robotics/traffic-light-system-design.png',alt:'Hand-drawn T-junction traffic-light system design',caption:'The original T-junction state plan used to map the signal sequence.'}],
   notes:[
-   ['State transitions','I sequenced the red, yellow and green outputs for a three-way junction in Verilog. The transition logic prevents conflicting green lights.'],
-   ['Visual model','Step through the illustrative phases to see how each road gets its turn. The demo shows the sequencing principle independently of clock timing.']
+   ['State transitions','I sequenced the red, yellow and green outputs for a three-way junction in Verilog. The logic coordinates the two main-road signals, a turning lane and the side road.'],
+   ['Visual model','The interactive view steps through the output states independently of clock timing. The Vivado resource report lists 23 LUTs, six flip-flops and 14 I/O pins.']
   ]},
  {id:'bms',field:'embedded',title:'Battery monitoring firmware',tech:'STM32 · SPI · BMS',figure:'battery',
   repo:'rajvardhan28-ay11/soc_soh_int',
@@ -182,6 +182,7 @@ const projects = [
 const experience = [
  ['Team Ojas Racing','Electrical Principal Engineer & Perception Lead','Formula Student Electric','I lead perception and the vehicle electrical architecture. My work spans CAN IDs and communication, Rear ECU firmware, BAMOCAR states, PCB bring-up, power distribution and cross-subsystem integration.','project.html?id=ojas'],
  ['Electrifuel Pvt. Ltd.','Embedded Systems Intern','18 May – 24 June 2026','I developed STM32 BMS firmware for a battery paralleling and hot-swap system using Honda Mobile Power Packs. I worked on CAN data extraction, SPI battery-monitor communication, SOC/SOH-related firmware, PCB validation and hardware–software fault isolation.','project.html?id=mpp'],
- ['VIT Vellore','B.Tech · Electronics and Communication Engineering','2024 – Present','I placed second in Drone It Yourself at Yantra 2024, competed at the TechnoXian World Cup in 2025 and attended the Synopsys Users Group conference in 2025.'],
- ['ASIC design training','Complete ASIC Design Flow · Udemy','Completed','I studied the RTL-to-GDSII flow, including synthesis, floorplanning, power planning, placement, clock tree synthesis, routing and design for test.','https://www.udemy.com/course/complete-digital-ic-design-flow-from-concept-to-silicon/']
+ ['VIT Vellore','B.Tech · Electronics and Communication Engineering','2024 – Present','I placed second in Drone It Yourself at Yantra 2024, competed in Fastest Line Follower and RC Car Racing at the 2025 TechnoXian World Cup and attended the Synopsys Users Group conference in 2025.'],
+ ['ASIC design training','Complete Digital IC Design Flow from Concept to Silicon · Udemy','Completed','I studied the RTL-to-GDSII flow, including synthesis, floorplanning, power planning, placement, clock tree synthesis, routing and design for test.','https://www.udemy.com/course/complete-digital-ic-design-flow-from-concept-to-silicon/']
 ];
+

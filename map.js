@@ -1,45 +1,79 @@
 function skillsPage(){
- main.innerHTML=`<div class="wrap skills-lab">
-  <div class="lab-heading"><div>${tag('Engineering toolkit')}<h1>How I build<i>.</i></h1><p>Choose a domain to explore the tools, workflows and systems I use.</p></div>
-  <input type="search" id="skillSearch" placeholder="Search a skill">
-  </div>
-  <div class="lab-filters">${fields.map((f,i)=>`<button class="${i===0?'selected':''}" style="--field:${f.color}" data-field="${f.id}"><span>0${i+1}</span>${f.name}</button>`).join('')}</div>
-  <div class="lab-layout"><div id="skillGroups" class="skill-groups"></div><aside id="skillDetail" class="skill-detail"></aside></div>
+ main.innerHTML=`<div class="wrap skills">
+ <div class="between"><div>${tag('Tools & techniques')}${title('Skill map')}</div>
+ <input type="search" aria-label="Search skills" placeholder="Search all skills"></div>
+ <div class="filters">${fields.map(f=>`<button data-field="${f.id}">${f.label}</button>`).join('')}</div>
+ <div class="skill-layout"><div id="graph"></div><aside id="focus"></aside></div><div id="list"></div>
  </div>`
- const search=$('#skillSearch'),detail=$('#skillDetail')
- function render(id,term=''){
-  const f=fields.find(v=>v.id===id)
-  const query=term.toLowerCase()
-  const pipeline=f.id==='embedded'?['Sensors','CAN / SPI','STM32','Vehicle output']:f.id==='vlsi'?['RTL','Simulation','Synthesis','STA / GDSII']:['Sensors','Perception','Planning','Control']
-  const groups=f.groups.map(([topic,p,...skills])=>{
-   const filtered=skills.filter(s=>!query||s.toLowerCase().includes(query)||topic.toLowerCase().includes(query))
-   if(!filtered.length)return ''
-   const project=projects.find(v=>v.id===p)
-   return `<article class="skill-group" style="--field:${f.color}" data-project="${p}">
-    <button class="skill-topic"><span>${topic}</span><b>+</b></button>
-    <div class="skill-tags">${filtered.map(s=>`<button data-skill="${s}">${s}</button>`).join('')}</div>
-    ${project?`<a class="skill-project" href="project.html?id=${project.id}">Built in · ${project.title} <span>↗</span></a>`:''}
-   </article>`
-  }).join('')
-  $('#skillGroups').innerHTML=groups||`<div class="no-skills">No matching skill. Try <button data-example="Verilog">Verilog</button>, <button data-example="CAN">CAN</button> or <button data-example="OpenCV">OpenCV</button>.</div>`
-  detail.innerHTML=`<small>${f.label} / Focus</small><h2>${f.name}</h2><p>${f.summary}</p><img src="${f.image}" alt="${f.name} illustration"><div class="lab-pipeline">${pipeline.map((v,i)=>`<span>${v}</span>${i<pipeline.length-1?'<i>→</i>':''}`).join('')}</div><a class="btn outline" href="${f.id}.html">View domain projects</a>`
-  document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{search.value=b.dataset.example;render(id,search.value)})
-  document.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{
-   document.querySelectorAll('[data-skill]').forEach(v=>v.classList.remove('active'))
-   b.classList.add('active')
-   detail.querySelector('h2').textContent=b.dataset.skill
-   detail.querySelector('p').textContent=`Applied within ${f.name}, with project context and hands-on implementation experience.`
-  })
+ const search=$('input'), buttons=[...document.querySelectorAll('[data-field]')]
+ let current=fields.find(f=>f.id===query.get('field'))||fields[0]
+ function focus(f,g,name){
+  const p=projects.find(p=>p.id===g?.[1])
+  $('#focus').innerHTML=`${tag(g?g[0]:f.subtitle)}<h3>${name||f.name}</h3><p>${p?p.summary:f.summary}</p>
+  ${p?btn('project.html?id='+p.id,p.title):btn(f.id+'.html','Explore '+f.label)}`
  }
- document.querySelectorAll('[data-field]').forEach((button,i)=>{
-  button.onclick=()=>{
-   document.querySelectorAll('[data-field]').forEach(v=>v.classList.remove('selected'))
-   button.classList.add('selected')
-   render(button.dataset.field,search.value)
-  }
- })
- search.oninput=()=>render(document.querySelector('[data-field].selected').dataset.field,search.value)
- const start=fields.findIndex(f=>f.id===new URLSearchParams(location.search).get('field'))
- if(start>=0)document.querySelectorAll('[data-field]')[start].click()
- else render(fields[0].id)
+ function draw(f){
+  current=f
+  buttons.forEach(b=>b.classList.toggle('selected',b.dataset.field===f.id))
+  focus(f)
+  const nodes=[],groups=f.groups
+  const total=groups.reduce((n,g)=>n+g.length-1,0),step=2*Math.PI/total
+  let n=0
+  const point=(r,t)=>[455+Math.cos(t)*r,436+Math.sin(t)*r]
+  let result=groups.map(g=>{
+   const skills=g.slice(2),angle=(n+(skills.length-1)/2)*step
+   const [x,y]=point(169,angle), label=g[0]
+   let leaves=skills.map(s=>{
+    const theta=n++*step,left=Math.cos(theta)<0,[a,b]=point(280,theta)
+    nodes.push([g,s])
+    return `<g class="leaf" data-node="${nodes.length-1}" role="button" tabindex="0" aria-label="${s}">
+     <path d="M${x} ${y} C${point(232,angle)} ${point(215,theta)} ${a} ${b}" fill="none" stroke="currentColor"/>
+     <circle cx="${a}" cy="${b}" r="7" fill="currentColor"/>
+     <text transform="translate(${a} ${b}) rotate(${theta*180/Math.PI+(left?180:0)})" x="${left?-15:15}" y="6" text-anchor="${left?'end':'start'}">${s}</text></g>`
+   }).join('')
+   n++
+   return `<g class="branch"><path d="M455 436L${x} ${y}" stroke="currentColor" stroke-width="2"/>${leaves}<g class="hub" data-group="${groups.indexOf(g)}" role="button" tabindex="0" aria-label="${label}"><rect x="${x-77}" y="${y-16}" width="154" height="32" rx="16" fill="currentColor"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="white" font-size="15">${label}</text></g></g>`
+  }).join('')
+  $('#graph').innerHTML=`<svg viewBox="${innerWidth<701?'145 130 620 612':'0 0 910 872'}" style="color:${f.color}">${result}<circle cx="455" cy="436" r="55" fill="#171817"/><g class="spin">${repeat(20,i=>`<ellipse cx="455" cy="436" rx="45" ry="21" transform="rotate(${9*i} 455 436)" stroke="#fff" stroke-width=".75" fill="none"/>`)}</g></svg>`
+  document.querySelectorAll('.leaf').forEach(el=>{
+   el.onclick=()=>{
+    document.querySelectorAll('.leaf').forEach(l=>l.classList.toggle('chosen',l===el))
+    focus(f,...nodes[el.dataset.node])
+    if(innerWidth<800)$('#focus').scrollIntoView({block:'nearest'})
+   }
+   el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}
+  })
+  document.querySelectorAll('.hub').forEach(el=>{
+   el.onclick=()=>{
+    const g=groups[+el.dataset.group]
+    focus(f,g,g[0])
+    const box=document.createElement('div')
+    box.className='cluster'
+    for(const skill of g.slice(2)){
+     const button=document.createElement('button')
+     button.textContent=skill
+     button.onclick=()=>{ $('#focus h3').textContent=skill }
+     box.append(button)
+    }
+    $('#focus h3').after(box)
+    if(innerWidth<800)$('#focus').scrollIntoView({block:'nearest'})
+   }
+   el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}
+  })
+  list()
+ }
+ function list(){
+  const q=search.value.toLowerCase().trim()
+  $('.skill-layout').hidden=!!q
+  $('#list').innerHTML=(q?fields:[current]).map(f=>f.groups.map(g=>{
+   const skills=g.slice(2).filter(s=>[s,g[0],f.name].join(' ').toLowerCase().includes(q))
+   if(!skills.length)return ''
+   const u=projects.some(p=>p.id===g[1])?'project.html?id='+g[1]:f.id+'.html'
+   return `<div><small>${f.label} / ${g[0]}</small>${skills.map(s=>link(u,s)).join('')}</div>`
+  }).join('')).join('')||'<p>No skill matches your search.</p>'
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{search.value='';draw(fields[i])})
+ matchMedia('(max-width:700px)').addEventListener('change',()=>draw(current))
+ search.oninput=list
+ draw(current)
 }
