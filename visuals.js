@@ -1,0 +1,41 @@
+const orange='#ff7b3b',white='#fff5e7'
+const path=(d,c=white,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`
+const dot=(x,y,r=5,c=orange)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}" stroke="#b49e88"/>`
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+const txt=(x,y,s,z=14,c=white)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-family="monospace" text-anchor="middle">${s}</text>`
+const sample=[1,1,0,0,0,1,1,1,0,0,0,1,1,1,0,0,0,1,1,1,0,0,0,1,1],kernel=[1,0,-1,1,0,-1,1,0,-1]
+function sum(i){return kernel.reduce((s,k,j)=>s+k*sample[(Math.floor(i/3)+Math.floor(j/3))*5+(i%3)+j%3],0)}
+function art(id,step=0){
+ let s=''
+ if(['car','board'].includes(id))return `<img alt="${id==='car'?'Formula Student EV':'Microcontroller board'} illustration" src="${id}.webp">`
+ if(id==='timing')s=repeat(8,i=>path('M'+(48+i*50)+' 28v197','#48372d',1))+repeat(4,i=>path('M35 '+(58+i*48)+'h360','#48372d',1))+dot(124,115,78,orange)+`<circle cx="124" cy="115" r="78" fill="none" stroke="#fff6e3" stroke-width="9" stroke-dasharray="8 490" transform="rotate(-90 124 115)"/>`+dot(124,115,69,'#141311')+txt(124,122,'98.35%',28)+txt(298,96,'417 / 424',26)+txt(298,124,'slack signs correct')+txt(298,160,'4.265 ps MAE',17,orange)
+ if(id==='hand')s=[[167,168,127,147,104,117],[181,121,156,82,145,47,136,23],[210,111,204,72,201,44,198,13],[245,115,253,76,260,48,264,25],[275,135,295,111,305,87,315,69]].map(a=>path('M220 216L'+a.join(' '))+repeat(a.length/2,k=>dot(a[2*k],a[k*2+1]))).join('')+path('M167 168L181 121 210 111 245 115 275 135M65 57V18H104M315 18H354V57M65 180V219H104M315 219H354V180')+dot(220,216)
+ if(id==='wave'||id==='brain')s=repeat(3,k=>path('M15 '+(55+k*62)+repeat(389,x=>' L'+(15+x)+' '+(55+k*62+(id==='wave'?Math.sin(x*2.8+k)*Math.cos(x*.31)*Math.pow(Math.sin(x*.025+k),4)*36:Math.sin(x*.14+k)*14+Math.cos(x*.5)*5+Math.sin(x*2)*4))),k===1?orange:white,1.4))
+ if(id==='cnn'){
+ const matrix=(x,y,n,get,hi)=>repeat(n*n,j=>{let a=x+(j%n)*26,b=y+Math.floor(j/n)*26,v=get(j);return rect(a,b,24,24,hi(j)?'#a13a16':'#19191b')+txt(a+12,b+17,v)})
+ s=matrix(16,50,5,j=>sample[j],j=>j%5>=step%3&&j%5<step%3+3&&Math.floor(j/5)>=Math.floor(step/3)&&Math.floor(j/5)<Math.floor(step/3)+3)+matrix(181,76,3,j=>kernel[j],()=>false)+matrix(304,76,3,j=>j<=step?sum(j):'',j=>j===step)+txt(79,204,'Input')+txt(220,204,'Filter')+txt(343,204,'Output')+txt(162,120,'×',20)+txt(280,120,'=',20)
+ }
+ if(id==='lights')s=repeat(3,k=>rect(75+k*98,19,72,174,'#151618')+repeat(3,i=>{
+  const activeRoad=Math.floor(step/2)===k,activeLight=step%2?1:2
+  const color=activeRoad?(i===activeLight?['#ff503d','#ffc431','#64ef94'][i]:'#353437'):(i===0?'#ff503d':'#353437')
+  return dot(111+k*98,52+i*53,20,color)
+ })+txt(111+k*98,220,'Road '+(k+1)))
+ if(id==='line')s=path('M70 245C70 125 333 141 305 -15',white,46)+path('M70 245C70 125 333 141 305 -15','#8b7567',2)+'<g transform="translate(205 120) rotate(68)">'+rect(-40,-56,80,112,'#26211d')+rect(-54,-19,17,47,orange)+rect(37,-19,17,47,orange)+rect(-25,-19,50,47,'#433329')+repeat(7,k=>dot(k*10-30,-44,3))+'</g>'
+ if(id==='battery')s=repeat(6,k=>rect(47+k*56,52,43,130,'#141414')+rect(59+k*56,45,19,7,white)+repeat(4,j=>rect(53+k*56,153-j*30,31,22,j===3&&k%2?'#333':orange)))
+ if(id==='eog')s='<rect x="18" y="24" width="384" height="184" rx="8" fill="#121315" stroke="#48372d"/>'+path('M36 116H384', '#453e39',1)+path('M35 116 C58 116 64 74 77 76 S99 158 114 155 S135 110 147 115 S162 170 174 165 S192 90 207 94 S229 142 244 140 S268 76 283 80 S302 159 317 156 S340 106 354 112 S369 123 387 116',orange,2.4)+repeat(7,i=>path('M'+(54+i*52)+' 40v150','#453e39',1))+`<circle class="gaze-ring" cx="320" cy="72" r="22" fill="none" stroke="${white}" stroke-width="1.5"/>`+dot(320,72,5,orange)+txt(80,48,'HORIZONTAL',10,'#b49e88')+txt(80,195,'VERTICAL / CALIBRATED',10,'#b49e88')
+ return `<svg viewBox="0 0 420 235" aria-hidden="true">${s}</svg>`
+}
+function demo(id){
+ let el=$('#demo'),idx=0
+ const captions={board:'Concept illustration · microcontroller board',car:'Concept illustration · Formula Student EV',hand:'Illustrative hand landmarks',timing:'Slack sign classification against OpenSTA',wave:'Illustrative EMG traces',brain:'Illustrative EEG traces',battery:'Cell monitoring concept',line:'Line tracking concept'}
+ if(id!=='cnn'&&id!=='lights'){el.textContent=captions[id]||'';return}
+ el.innerHTML='<div class="demo-art"></div><div class="demo-controls"><span data-demo-label aria-live="polite"></span><button type="button"></button></div>'
+ const cnn=id==='cnn'
+ el.querySelector('button').textContent=cnn?'Move filter':'Next phase'
+ function update(){
+  el.querySelector('.demo-art').innerHTML=art(id,idx)
+  el.querySelector('[data-demo-label]').textContent=cnn?`Window ${idx+1} of 9 · MAC output ${sum(idx)}`:`Phase ${idx+1} of 6 · Road ${Math.floor(idx/2)+1} ${idx%2?'yellow':'green'}`
+ }
+ el.querySelector('button').onclick=()=>{idx=(idx+1)%(cnn?9:6);update()};update()
+}
