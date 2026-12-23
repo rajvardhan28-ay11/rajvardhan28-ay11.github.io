@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), page=document.body.dataset.page, main=$('main')
-const tabs={index:'Home',projects:'Projects',skills:'Skills',experience:'Experience',achievements:'Achievements',about:'About',contact:'Contact'}
+const tabs={index:'Home',projects:'Projects',skills:'Skills',experience:'Experience',achievements:'Achievements',about:'About me',contact:'Contact'}
 const field=fields.find(f=>f.id===page),query=new URLSearchParams(location.search)
-const active=field||page==='project'?'projects':page
+const active=page==='project'?'projects':page
 const link=(u,n,cls='')=>`<a href="${u}" class="${cls}">${n}</a>`
 const tag=s=>`<div class="tag">${s}</div>`
 const num=n=>String(n).padStart(2,'0')
@@ -11,30 +11,35 @@ const title=t=>`<h1>${t}<i>.</i></h1>`
 const socials=[[profile.github,'GitHub'],[profile.linkedin,'LinkedIn'],['mailto:'+profile.email,'Email']]
 const social=()=>`<div class="social">${socials.map(([u,n],i)=>`<a aria-label="${n}" title="${n}" href="${u}">${icons[i+2]}</a>`).join('')}</div>`
 $('header').innerHTML=`<a href="index.html" class="logo" aria-label="Rajvardhan Singh home">${icons[0]}</a>
-<nav id="nav">${Object.entries(tabs).map(([id,n])=>link(id+'.html',n,active===id?'active':'')).join('')}</nav>
-<div class="tools"><button id="pause" aria-label="Pause motion"></button>${btn('resume.html','Résumé')}<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle menu">Menu</button></div>`
+<nav id="nav" aria-label="Main">${Object.entries(tabs).map(([id,n])=>link(id+'.html',n,active===id?'active':'')).join('')}</nav>
+<div class="tools"><button id="pause" aria-label="Pause motion"></button>${btn('resume.html','Résumé',page==='resume'?'hot':'')}<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle menu">Menu</button></div>`
 $('#menu').onclick=()=>{
  const open=$('#nav').classList.toggle('open')
  $('#menu').setAttribute('aria-expanded',open)
  $('#menu').textContent=open?'Close':'Menu'
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open'))$('#menu').click()})
-$('footer').innerHTML=`<section class="wrap">
+// Keep previously shared section links working after the split into pages.
+const fragment=location.hash.slice(1)
+if(page==='index' && (fields.some(f=>f.id===fragment) || Object.keys(tabs).slice(1).includes(fragment) || fragment==='resume')){
+ location.replace(fragment+'.html')
+}else if(page==='experience' && fragment==='achievements'){
+ location.replace('achievements.html')
+}else if(field && fragment==='work'){
+ location.replace('projects.html?field='+field.id)
+}
+
+if(page==='index'||field) $('footer').remove()
+else $('footer').innerHTML=`<section class="wrap">
 <div>${tag('Vellore, India · ECE')}${link(page==='contact'?'mailto:'+profile.email:'contact.html','Get in touch','biglink')}</div>
 <div class="footnav">${fields.map(f=>link(f.id+'.html',f.name)).join('')}${link('resume.html','Résumés')}</div>
 <div>${social()}<small>© ${new Date().getFullYear()} ${profile.name}</small></div></section>`
-const descriptions={
- embedded:'I build STM32 firmware for battery monitoring, CAN networks and vehicle displays. At Electrifuel, I decoded telemetry from up to four Honda Mobile Power Packs.',
- vlsi:'I take Verilog designs through synthesis and physical design, then use machine learning to find timing paths worth a closer look.',
- robotics:'I use infrared sensors for line following and computer vision for gesture control. My gaze estimation project takes a different approach, reading electrical signals around the eyes.'
-}
-function chapter(f,hero=false){
+function chapter(f){
  const id=f.id
- const description=id==='embedded'&&hero?'As Electrical Principal Engineer at Team Ojas Racing, I write ECU firmware and bring up the CAN network on our electric Formula Student car. I also worked on battery management at Electrifuel.':descriptions[id]
- return `<section class="chapter ${id} ${hero?'full':''}" id="${id}">
+ return `<section class="chapter ${id} full" id="${id}">
  <div class="wrap"><div class="chapter-copy">${tag(f.subtitle)}
- <${hero?'h1':'h2'}>${f.name.replace(' ','<br>')}<i>.</i></${hero?'h1':'h2'}>
- <p>${description}</p><div class="actions">${hero?link('#work','See projects','btn'):btn(id+'.html','Explore '+f.label)}${hero?link('skills.html?field='+id,'Skills','underline'):''}</div></div>
+ ${title(f.name.replace(' ','<br>'))}
+ <p>${f.summary}</p><div class="actions">${btn('projects.html?field='+id,'View projects')}${link('skills.html?field='+id,'Skill map','underline')}</div></div>
  <div class="visual">${scene(id)}</div></div></section>`
 }
 // Clickable parts of the illustrated workbench. Coordinates use the artwork's native aspect ratio.
@@ -59,21 +64,19 @@ const fieldGlyph={
  robotics:'M3 25H19M8 25V21H14V25M9 21L5 10M14 21L10 10M5 10A4 4 0 1 1 10 10M12 5L24 4L25 9L12 10M25 6L30 12M30 12L25 17L28 20M30 12L35 16L33 20'
 }
 function strip(){
- return `<div class="strip">${fields.map(f=>link(f.id+'.html',`<svg viewBox="0 0 38 28" aria-hidden="true"><path d="${fieldGlyph[f.id]}"/></svg>${f.name}`)).join('')}</div>`
+ return `<div class="strip" role="navigation" aria-label="Engineering fields">${fields.map(f=>link(f.id+'.html',`<svg viewBox="0 0 38 28" aria-hidden="true"><path d="${fieldGlyph[f.id]}"/></svg>${f.name}<span aria-hidden="true">↗</span>`,f===field?'current':'')).join('')}</div>`
 }
 function home(){
  const [first,...last]=profile.name.split(' ')
- const featured=['mpp','timing','gesture'].map(id=>projects.find(p=>p.id===id)).filter(Boolean)
- main.innerHTML=`<section class="hero">
+ main.innerHTML=`<div class="quicklinks" role="navigation" aria-label="Portfolio pages">
+ ${Object.entries(tabs).filter(([id])=>id!=='index').map(([id,n])=>link(id+'.html',n)).join('')}
+ </div><section class="hero">
  <div class="wrap"><div class="identity">${tag('ECE · VIT Vellore')}
- ${title(first+'<br>'+last.join(' '))}
+ ${title(first+'<br> '+last.join(' '))}
  <p>${profile.intro}</p>
  <div class="actions">${btn('projects.html','View projects','hot')}${social()}</div>
- </div>${workbench()}<a class="scrollcue" href="#embedded"><span>↓</span> Scroll to explore</a></div>
- </section>${strip()}${fields.map(f=>chapter(f)).join('')}
- ${honours(false)}
- <section class="wrap pad">${tag('From the lab')}<div class="between"><h2>Selected work<i>.</i></h2>${btn('projects.html','All projects')}</div>
- ${cards(featured)}</section>`
+ </div>${workbench()}</div>
+ </section>${strip()}`
 }
 
 const artFor=p=>p.media?.length?`<img src="${p.media[0].src}" alt="${p.media[0].alt}" loading="lazy">`:art(p.figure)
@@ -84,11 +87,12 @@ function cards(list){
 function heading(label,name,copy='',id='signal',extra=''){
  return `<div class="wrap pagehead ${id}"><div>${tag(label)}${title(name)}${copy?'<p>'+copy+'</p>':''}${extra}</div><div class="visual">${scene(id)}</div></div>`
 }
-const filters=()=>`<div class="filters">${link('projects.html','All work',field?'':'selected')}${fields.map(f=>link(f.id+'.html',f.label,field===f?'selected':'')).join('')}</div>`
 function catalogue(){
- const list=projects.filter(p=>!field||p.field===field.id)
- main.innerHTML=(field?chapter(field,true):heading('Engineering archive','Projects','', 'signal'))+`<section id="work" class="wrap pad">
- <div class="between">${filters()}<input type="search" aria-label="Search projects" placeholder="Search projects"></div>
+ const selected=fields.find(f=>f.id===query.get('field'))
+ const list=projects.filter(p=>!selected||p.field===selected.id)
+ const filters=`<div class="filters">${link('projects.html','All work',selected?'':'selected')}${fields.map(f=>link('projects.html?field='+f.id,f.label,selected===f?'selected':'')).join('')}</div>`
+ main.innerHTML=heading(selected?selected.name:'Engineering archive','Projects')+`<section id="work" class="wrap pad">
+ <div class="between">${filters}<input type="search" aria-label="Search projects" placeholder="Search projects"></div>
  <div class="count" aria-live="polite"></div>${cards(list)}
  </section>`
  const search=$('input')
@@ -101,14 +105,14 @@ function catalogue(){
 }
 function story(){
  const about=page==='about'
- main.innerHTML=(about?heading('About me · VIT Vellore','Rajvardhan<br>Singh',profile.intro,'embedded',btn('experience.html','Experience')):heading('Engineering & education','Experience','','signal',btn('#achievements','Achievements')))+
+ main.innerHTML=(about?heading('About me · VIT Vellore','Rajvardhan<br>Singh',profile.intro,'embedded',btn('experience.html','Experience')):heading('Engineering & education','Experience','','signal',btn('achievements.html','Achievements')))+
  `<div class="wrap longread"><aside>${tag(about?'What drives me':'Track record')}<h2>${about?'In the lab':'My journey'}<i>.</i></h2>${scene(about?'signal':'robotics')}</aside>
  <div class="notes">${(about?[
- ['Team Ojas Racing','One message, three interfaces','Formula Student EV','When a reading changes on our dashboard, I can follow it back through the Nextion display, a UART connection, the ESP32, SPI and the STM32 reading the CAN bus. As Electrical Principal Engineer and Perception Lead, I work across that entire chain.','project.html?id=hmi'],
- ['Perception','Reading movement','Robotics','A raised finger, an infrared reflection and a tiny voltage change around the eye are three very different signals. I’ve used them to steer a car, follow a line and estimate gaze. I also work with ROS 2, URDF, Gazebo, SLAM and navigation.','robotics.html'],
- ['Digital design','From pixels to hardware','VLSI','For my CNN accelerator, I broke digit recognition down into the operations a circuit needs to perform on each clock. In a separate timing project, I used OpenSTA results to study which paths miss their deadlines.','vlsi.html'],
+ ['Embedded systems','Hardware bring-up and debugging','Firmware','I like the first few hours with a new board. I check the power rails, bring up each interface and compare the signals I see with what the firmware expects. That’s how I narrow down a fault to the electronics, the code or the connection between them.','embedded.html'],
+ ['VLSI','RTL and physical design','Digital logic','I’m interested in how a decision in Verilog changes the circuit after synthesis. I use simulation to check the logic and timing reports to see where the design needs more work.','vlsi.html'],
+ ['Robotics','Perception and navigation','Autonomy','I’m drawn to the gap between what a sensor measures and what a robot needs to know. I use Python and OpenCV to interpret sensor data, model robots in URDF and explore mapping and navigation in ROS 2.','robotics.html'],
  experience[2]
- ]:experience).map(([org,role,date,copy,url],i)=>`<section><small>${num(i+1)} / ${date}</small><h3>${org}</h3><strong>${role}</strong><p>${copy}</p>${url?link(url,(url==='achievements.html'?'Achievements':url.startsWith('http')?'Course':'Explore')+'','underline'):''}</section>`).join('')}</div></div>`+(about?'':honours(false))
+ ]:experience).map(([org,role,date,copy,url],i)=>`<section><small>${num(i+1)} / ${date}</small><h3>${org}</h3><strong>${role}</strong><p>${copy}</p>${url?link(url,(url==='achievements.html'?'Achievements':url.startsWith('http')?'Course':'Explore')+'','underline'):''}</section>`).join('')}</div></div>`
 }
 function contact(){
  main.innerHTML=heading('Contact · Vellore, India','Let’s talk','Get in touch about internships, project collaborations or anything from firmware to chip design and robotics.','signal',btn('mailto:'+profile.email,'Write an email','hot'))+
@@ -116,7 +120,7 @@ function contact(){
 }
 function resume(){
  main.innerHTML=heading('Documents · PDF','Résumés','Choose the version that matches your field.','signal')+
- `<div class="wrap listings">${profile.documents.map(([name,url],i)=>`<div class="anim"><small>${num(i+1)} / PDF</small>${link(url,name+'','doc')}<a download href="${url}" class="btn">Download</a></div>`).join('')}</div>`
+ `<div class="wrap listings">${profile.documents.map(([name,url],i)=>`<div class="anim"><small>${num(i+1)} / PDF</small>${link(url,name,'doc')}<a download href="${url}" aria-label="Download ${name}" class="btn">Download</a></div>`).join('')}</div>`
 }
 function detail(){
  const p=projects.find(v=>v.id===query.get('id'))
@@ -209,10 +213,10 @@ function badge(rank){
  <text y="84" font-size="20" font-family="Barlow,sans-serif" letter-spacing="2" font-weight="700">${wording}</text>
  </g></g><path class="shine" fill="#fff" d="M365 30l5 29 27 6-27 6-5 29-6-29-27-6 27-6Z"/></svg>`
 }
-function honours(full){
- return `<section class="honours ${full?'single':''}" id="achievements">
+function honours(){
+ return `<section class="honours single" id="achievements">
  <div class="wrap pad">
- <div class="between"><div>${tag('Robotics competitions')}${full?title('Achievements'):'<h2>Achievements<i>.</i></h2>'}</div>
+ <div class="between"><div>${tag('Robotics competitions')}${title('Achievements')}</div>
  <div class="filters" aria-label="Filter competition results">${['All','Podiums','Participation'].map((n,i)=>`<button data-filter="${i}">${n}</button>`).join('')}</div></div>
  <div class="results"><div class="ranklist">${achievements.map((a,i)=>`<button class="result" data-award="${i}" aria-controls="prize">
  <span class="place p${a.rank}">${['Competitor','1st place','2nd place'][a.rank]}</span>
@@ -240,8 +244,8 @@ function setupHonours(){
  })
  filters[0].click()
 }
-if(field)catalogue()
-else ({index:home,achievements:()=>{main.innerHTML=honours(true)},about:story,experience:story,projects:catalogue,project:detail,skills:skillsPage,resume,contact})[page]()
+if(field)main.innerHTML=chapter(field)+strip()
+else ({index:home,achievements:()=>{main.innerHTML=honours()},about:story,experience:story,projects:catalogue,project:detail,skills:skillsPage,resume,contact})[page]()
 setupScope()
 setupHonours()
 startMotion()

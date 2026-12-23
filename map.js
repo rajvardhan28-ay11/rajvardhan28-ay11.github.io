@@ -9,7 +9,7 @@ function skillsPage(){
  let current=fields.find(f=>f.id===query.get('field'))||fields[0]
  function focus(f,g,name){
   const p=projects.find(p=>p.id===g?.[1])
-  $('#focus').innerHTML=`${tag(g?g[0]:f.subtitle)}<h3>${name||f.name}</h3><p>${p?p.summary:f.summary}</p>
+  $('#focus').innerHTML=`${tag(g?g[0]:f.subtitle)}<h3>${name||f.name}</h3><p>${g?g.slice(2).join(' · '):f.summary}</p>
   ${p?btn('project.html?id='+p.id,p.title):btn(f.id+'.html','Explore '+f.label)}`
  }
  function draw(f){
@@ -55,7 +55,7 @@ function skillsPage(){
      button.onclick=()=>{ $('#focus h3').textContent=skill }
      box.append(button)
     }
-    $('#focus h3').after(box)
+    $('#focus p').replaceWith(box)
     if(innerWidth<800)$('#focus').scrollIntoView({block:'nearest'})
    }
    el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();el.onclick()}}

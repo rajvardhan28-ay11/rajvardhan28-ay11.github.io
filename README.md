@@ -57,11 +57,11 @@ The UTRIP academic CV is intentionally excluded from the published site and igno
 
 ## Racing theme
 
-- Edit the profile, projects, skills and experience in `portfolio.js`. The homepage features one project per domain. Change the three IDs in the featured list in site.js. The short domain descriptions are in `site.js`.
-- The homepage illustration in `lab.webp` shows a robot placing a chip on a circuit board. Its interactive labels are defined in `workbench()` in `site.js`. The running Formula Student car appears in the Embedded Systems section on the homepage, on the dedicated Embedded page and on About. The SPI demo is on the vehicle HMI project page. The Team Ojas project uses a CAN diagram. The animations are in `motion.js`. Motion follows the device preference and the header pause button.
+- Edit the profile, projects, skills and experience in `portfolio.js`. Edit `profile.intro` for Home and About, and each field’s `summary` for its introduction and skill map. The field links open separate pages. Each View projects button opens the gallery filtered by field.
+- The homepage illustration in `lab.webp` shows a robot placing a chip on a circuit board. Its interactive labels are defined in `workbench()` in `site.js`. The running Formula Student car appears on the Embedded and About pages. The SPI demo is on the vehicle HMI project page. The Team Ojas project uses a CAN diagram. The animations are in `motion.js`. Motion follows the device preference and the header pause button.
 - The interactive model in `visuals.js` reads the 8-bit weights and example images in `digits.js`. The browser reproduces the fixed-point reference algorithm. This is a software demonstration. The ECU, display and battery examples explain the signal sequence without connecting to the vehicle.
 - The local Barlow Condensed font is distributed under the license in `Barlow-OFL.txt`.
 
 ## Updating achievements
 
-Each entry in the achievements array at the end of portfolio.js appears on the homepage, Experience and Achievements pages. Use rank 1 for first place, 2 for runner-up and 0 for participation. Event, meet, venue and story are plain text. Add an optional project ID to link to a related case study. The filters and medals update automatically.
+Each entry in the achievements array at the end of portfolio.js appears on the Achievements page. Use rank 1 for first place, 2 for runner-up and 0 for participation. Event, meet, venue and story are plain text. Add an optional project ID to link to a related case study. The filters and medals update automatically.

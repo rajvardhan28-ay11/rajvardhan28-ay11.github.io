@@ -1,7 +1,7 @@
 // Edit this file to update your portfolio. See README.md for examples.
 const profile = {
   name: 'Rajvardhan Singh',
-  intro: 'I write firmware for STM32 boards, design digital circuits in Verilog and build robots that follow lines and hand gestures.',
+  intro: 'I’m an engineering student focused on real-time firmware, digital design and robot perception. At Team Ojas Racing, I lead perception and serve as Electrical Principal Engineer.',
   education: 'Electronics & Communication Engineering, VIT Vellore',
   email: 'rajvardhansingh469@gmail.com',
   linkedin: 'https://www.linkedin.com/in/rajvardhan-singh-8b68a2306/',
@@ -17,7 +17,7 @@ const profile = {
 const fields = [
   {id:'embedded', name:'Embedded Systems', color:'#b43b33', image:'board.webp',
    subtitle:'Firmware & electronics', label:'Embedded',
-   summary:'I develop safety-focused STM32 and ESP32 firmware, bring up PCBs and integrate battery systems, ECUs and vehicle networks across real hardware.',
+   summary:'I write real-time firmware in C and C++ for STM32 and ESP32 using FreeRTOS. I’m just as comfortable bringing up a new board and tracing a fault across CAN, SPI or UART.',
    groups:[
     ['Controllers','ecu','STM32H723','STM32H743','ESP32','Arduino','Raspberry Pi'],
     ['Firmware','ecu','Embedded C','Embedded C++','FreeRTOS','STM32CubeIDE','STM32CubeMX','Arduino IDE'],
@@ -27,7 +27,7 @@ const fields = [
    ]},
   {id:'vlsi',name:'VLSI',color:'#264abc',image:'chip.webp',
    subtitle:'RTL & physical design',label:'VLSI',
-   summary:'I design and verify FPGA and ASIC-oriented digital systems, from RTL and testbenches to synthesis, physical design and ML-assisted timing analysis.',
+   summary:'I write Verilog RTL and testbenches, then check the waveforms in Cadence Xcelium. I use Genus for synthesis and Innovus for physical design, with a particular interest in timing analysis.',
    groups:[
     ['RTL design','cnn','Verilog HDL','Combinational logic','Sequential logic','FSMs','Datapath design','Parallel MAC'],
     ['Verification','traffic','Testbenches','Waveform analysis','Icarus Verilog','GTKWave','ModelSim'],
@@ -37,7 +37,7 @@ const fields = [
    ]},
   {id:'robotics',name:'Robotics',color:'#007768',image:'rover.webp',
    subtitle:'Perception & navigation',label:'Robotics',
-   summary:'I lead perception and electrical integration for Team Ojas Racing, while building camera-based control, navigation and biosignal-driven robotic systems.',
+   summary:'As Perception Lead at Team Ojas Racing, I focus on how robots sense their surroundings and find their way. I work with OpenCV for vision, ROS 2 for SLAM and navigation, and Gazebo for simulation.',
    groups:[
     ['ROS & simulation','robotics','ROS 2 Humble','ROS 2 Jazzy','Gazebo','RViz','URDF','Xacro'],
     ['Autonomy','robotics','SLAM','Navigation','Mapping','Localisation'],
