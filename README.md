@@ -57,7 +57,11 @@ The UTRIP academic CV is intentionally excluded from the published site and igno
 
 ## Racing theme
 
-- Edit the profile, projects, skills and experience in `portfolio.js`. The home page shows the first three projects. The opening role and short domain descriptions are in `site.js`.
-- The original Formula Student poster in `paddock.webp` illustrates the concept. It is not a photograph of the team car. The illustrated car, chip and robot arm in `motion.js` respond to the page scroll and pointer. Motion follows the device preference and the header pause button.
+- Edit the profile, projects, skills and experience in `portfolio.js`. The homepage features one project per domain. Change the three IDs in the featured list in site.js. The short domain descriptions are in `site.js`.
+- The homepage illustration in `lab.webp` shows a robot placing a chip on a circuit board. Its interactive labels are defined in `workbench()` in `site.js`. The illustrated car, chip and robot arm in `motion.js` respond to the page scroll and pointer. Motion follows the device preference and the header pause button.
 - The interactive model in `visuals.js` reads the 8-bit weights and example images in `digits.js`. The browser reproduces the fixed-point reference algorithm. This is a software demonstration. The ECU, display and battery examples explain the signal sequence without connecting to the vehicle.
 - The local Barlow Condensed font is distributed under the license in `Barlow-OFL.txt`.
+
+## Updating achievements
+
+Each entry in the achievements array at the end of portfolio.js appears on the homepage, Experience and Achievements pages. Use rank 1 for first place, 2 for runner-up and 0 for participation. Event, meet, venue and story are plain text. Add an optional project ID to link to a related case study. The filters and medals update automatically.

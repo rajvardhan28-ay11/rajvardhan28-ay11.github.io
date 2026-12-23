@@ -1,7 +1,7 @@
 // Edit this file to update your portfolio. See README.md for examples.
 const profile = {
   name: 'Rajvardhan Singh',
-  intro: 'I build firmware for electric race cars, design chips in Verilog and give robots a sense of direction.',
+  intro: 'I write firmware for STM32 boards, design digital circuits in Verilog and build robots that follow lines and hand gestures.',
   education: 'Electronics & Communication Engineering, VIT Vellore',
   email: 'rajvardhansingh469@gmail.com',
   linkedin: 'https://www.linkedin.com/in/rajvardhan-singh-8b68a2306/',
@@ -182,7 +182,21 @@ const projects = [
 const experience = [
  ['Team Ojas Racing','Electrical Principal Engineer & Perception Lead','Formula Student Electric','I lead perception and the vehicle electrical architecture. My work spans CAN IDs and communication, Rear ECU firmware, BAMOCAR states, PCB bring-up, power distribution and cross-subsystem integration.','project.html?id=ojas'],
  ['Electrifuel Pvt. Ltd.','Embedded Systems Intern','18 May – 24 June 2026','I developed STM32 BMS firmware for a battery paralleling and hot-swap system using Honda Mobile Power Packs. I worked on CAN data extraction, SPI battery-monitor communication, SOC/SOH-related firmware, PCB validation and hardware–software fault isolation.','project.html?id=mpp'],
- ['VIT Vellore','B.Tech · Electronics and Communication Engineering','2024 – Present','I placed second in Drone It Yourself at Yantra 2024, competed in Fastest Line Follower and RC Car Racing at the 2025 TechnoXian World Cup and attended the Synopsys Users Group conference in 2025.'],
+ ['VIT Vellore','B.Tech · Electronics and Communication Engineering','2024 – Present','At VIT I split my time between electronics labs, robotics competitions and Team Ojas Racing. In 2025 I also attended the Synopsys Users Group conference.','achievements.html'],
  ['ASIC design training','Complete Digital IC Design Flow from Concept to Silicon · Udemy','Completed','I studied the RTL-to-GDSII flow, including synthesis, floorplanning, power planning, placement, clock tree synthesis, routing and design for test.','https://www.udemy.com/course/complete-digital-ic-design-flow-from-concept-to-silicon/']
 ];
 
+
+// One record per result. Rank 0 is participation without a claimed placement.
+const achievements = [
+ {rank:1, event:'Pick & Place Bot', meet:'TechSolstice', venue:'MIT Bengaluru',
+  story:'I took first place in the pick-and-place challenge. The task was to grip an object, carry it and release it at the target.'},
+ {rank:1, event:'RC Racing', meet:'TechSolstice', venue:'MIT Bengaluru',
+  story:'My second TechSolstice win came in RC Racing, a challenge in balancing cornering control and straight-line speed.'},
+ {rank:2, event:'Fastest Line Follower', meet:'Off Road Mayhem', venue:'MIT Manipal',
+  story:'I finished runner-up in the line follower challenge at MIT Manipal. My line follower project uses an infrared array and PID control to correct the robot’s course.', project:'line'},
+ {rank:2, event:'Drone It Yourself', meet:'Yantra 2024', venue:'VIT Vellore',
+  story:'I finished second in Drone It Yourself at Yantra, VIT Vellore’s 2024 technical festival.'},
+ {rank:0, event:'TechnoXian World Cup', meet:'Fastest Line Follower & RC Car Racing', venue:'2025',
+  story:'I competed in two events at the 2025 World Cup, switching between autonomous line following and remote-controlled racing.'}
+];
