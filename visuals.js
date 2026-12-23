@@ -1,7 +1,7 @@
 const orange='#ff553b',white='#fff5e7'
 const path=(d,c=white,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`
 const dot=(x,y,r=5,c=orange)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
-const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}" stroke="#b49e88"/>`
+const rect=(x,y,w,h,c,outline='#b49e88')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}" stroke="${outline}"/>`
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 const txt=(x,y,s,z=14,c=white)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-family="monospace" text-anchor="middle">${s}</text>`
 const sample=[1,1,0,0,0,1,1,1,0,0,0,1,1,1,0,0,0,1,1,1,0,0,0,1,1],kernel=[1,0,-1,1,0,-1,1,0,-1]
@@ -31,7 +31,7 @@ function art(id,step=0){
  s=matrix(16,50,5,j=>sample[j],j=>j%5>=step%3&&j%5<step%3+3&&Math.floor(j/5)>=Math.floor(step/3)&&Math.floor(j/5)<Math.floor(step/3)+3)+matrix(181,76,3,j=>kernel[j],()=>false)+matrix(304,76,3,j=>j<=step?sum(j):'',j=>j===step)+txt(79,204,'Input')+txt(220,204,'Filter')+txt(343,204,'Output')+txt(162,120,'×',20)+txt(280,120,'=',20)
  }
  if(id==='lights')s=repeat(4,k=>rect(30+k*96,19,72,174,'#151618')+repeat(3,i=>{
-  const value=['GGRR','GYRR','GRGR','YRYR','RRRG','RRRR'][step][k]
+  const value=['GGRR','GYRR','GRGR','YRYR','RRRG','RRRY'][step][k]
   return dot(66+k*96,52+i*53,20,'RYG'[i]===value?['#ff503d','#ffc431','#64ef94'][i]:'#353437')
  })+txt(66+k*96,220,['M1','M2','MT','S'][k]))
  if(id==='line')s=path('M70 245C70 125 333 141 305 -15',white,46)+path('M70 245C70 125 333 141 305 -15','#8b7567',2)+'<g transform="translate(205 120) rotate(68)">'+rect(-40,-56,80,112,'#26211d')+rect(-54,-19,17,47,orange)+rect(37,-19,17,47,orange)+rect(-25,-19,50,47,'#433329')+repeat(7,k=>dot(k*10-30,-44,3))+'</g>'
@@ -66,6 +66,8 @@ function demoProject(id){
   })
   buttons[0].click()
  }
+ if(id==='line')lineDemo()
+ if(id==='eog')gazeDemo(choices)
  if(id==='cnn')choices(Array.from({length:10},(_,i)=>i),i=>{
   let {features,result}=predict(i)
   const grid=(values,n,x,y,size,red)=>values.map((v,k)=>`<rect x="${x+k%n*size}" y="${y+Math.floor(k/n)*size}" width="${size}" height="${size}" fill="${red?'#ff6445':'white'}" opacity="${v/255}"/>`).join('')
@@ -74,14 +76,14 @@ function demoProject(id){
  })
  if(id==='traffic')choices(['S1','S2','S3','S4','S5','S6'],i=>{
   panel.innerHTML=art('lights',i)
-  return ['Main road through','Second main signal changes','Through and turning traffic','Through and turn signals change','Side road','All red'][i]
+  return ['Main road through','Second main signal changes','Through and turning traffic','Through and turn signals change','Side road green','Side road yellow'][i]
  })
  if(id==='gesture')choices(['Fist','Index + middle','Open palm','Thumb + index','Thumb + pinky'],i=>{
   panel.innerHTML=art('hand')
   const fingers=[[],[1,2],[0,1,2,3,4],[0,1],[0,4]][i]
   panel.querySelectorAll('path').forEach((el,j)=>{if(j<5&&!fingers.includes(j))el.style.opacity=.13})
   panel.querySelectorAll('circle').forEach((el,j)=>{if(j<19&&!fingers.includes(Math.floor((j+1)/4)))el.style.opacity=.14})
-  return 'UDP command → '+['STOP','FORWARD','REVERSE','LEFT','RIGHT'][i]
+  return 'UDP command → '+['STOP','FORWARD','BACKWARD','LEFT','RIGHT'][i]
  })
  const steps={
   ecu:[['Inputs','RFE','RUN'],['Check TSMS, brake / interlock, shutdown status and R2D','Enable RFE and start the delay','Request RUN after 500 ms in the H723 sequence']],

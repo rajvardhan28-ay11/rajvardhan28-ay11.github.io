@@ -36,7 +36,9 @@ Paste the following inside the projects array, above the first project. Replace 
 
 - Use a unique lowercase ID with no spaces. Keep the same ID over time so old links work.
 - Choose embedded, vlsi or robotics for the field.
-- For a project without public code, remove the repo line. For two repositories, add a second property named second using the same owner/repository format.
+- For a project without public code, remove the repo line. For a second repository, use `second` with the same owner/repository format. Set `repoLabel` if the linked repository covers one subsystem. For a specific source file inside a shared repository use `entry`, for example `Core/Src/energystate.c`. File links use the main branch.
+- Add `files` as an array of pairs, for example `[["Read the sensor", "src/sensor.c"]]`. These paths appear under Inside the code. Use paths exactly as shown in GitHub, including spaces.
+- For an interactive example without a public implementation use `demoSource` with the file path in this portfolio repository. Adding `repo` later will make it the primary link. The HMI, line follower and gaze comparison examples live in `demos/` and load on the project page.
 - Optional **media** is an array of image objects with a local `src`, descriptive `alt` text and a `caption`. The first image appears on project cards and the detail page adds selectable thumbnails and an enlarged image viewer. Keep image paths relative to index.html.
 - Figure choices include board, can, wave, hand, line, brain and battery. The timing, cnn and lights figures have project-specific data or demos.
 - To share a project, use the address shown when you open it, such as project.html?id=ojas.

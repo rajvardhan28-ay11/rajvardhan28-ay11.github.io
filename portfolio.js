@@ -52,18 +52,29 @@ const fields = [
 // Use a unique lowercase id. Figure options are shown in README.md.
 const projects = [
  {id:'ojas',field:'embedded',title:'Formula Student EV',tech:'Team Ojas Racing · CAN · BAMOCAR',figure:'can',
-  summary:'Electrical leadership across vehicle integration, power distribution, CAN architecture and real-time perception.',
-  metric:['Electrical Principal Engineer','Perception Lead'],
+  repo:"rajvardhan28-ay11/Rear_ECU_H723",
+  repoLabel:"Rear ECU on GitHub",
+  metric:["Electrical Principal Engineer", "Perception Lead"],
+  files:[
+   ["CAN message handling", "Core/Src/can_status.c"],
+   ["Activation states", "Core/Src/enable_logic.c"]
+  ],
+  summary:"I coordinate the electronics that let our Formula Student EV share battery data, respond to the driver and bring the motor controller online.",
   notes:[
-   ['Technical leadership','As Electrical Principal Engineer and Perception Lead, I lead engineering decisions across the vehicle electrical architecture, perception stack, PCB development and cross-team integration.'],
-   ['CAN system integration','I define CAN IDs and message content, implement STM32 firmware for transmit and receive paths, validate bus behaviour and isolate integration faults across ECUs.'],
-   ['Rear ECU and startup control','I supervise tractive-system activation logic using TSMS, brake/interlock, CAN shutdown status and Ready-to-Drive requests. RFE and RUN outputs are sequenced with a controlled delay.'],
-   ['Motor controller and vehicle testing','I work on BAMOCAR operating states and enable logic, and validate front/rear ECUs, TSAL, battery monitoring and vehicle electrical systems during bring-up and test runs.']
+   ["Agreeing on a message", "As Electrical Principal Engineer and Perception Lead, I work with the teams responsible for sensors, firmware and the driver display. For each CAN message, I define which controller sends it, the identifier it uses and how receivers interpret the bytes."],
+   ["Following a drive request", "A Ready-to-Drive request reaches the rear ECU over CAN. I mapped the BAMOCAR motor controller’s states against the enable signals so we could compare the requested state with what the controller actually reported."],
+   ["Finding integration faults", "During bring-up, I check for a message at the sending ECU, compare it with what arrives on the bus and inspect the receiving controller’s response. This helps separate a wiring or communication issue from a state-machine issue."],
+   ["What the code covers", "The linked repository covers my STM32H723 rear ECU work. The CAN status handler and enable logic show where communication meets the startup sequence."]
   ]},
  {id:'timing',field:'vlsi',title:'ML for static timing analysis',tech:'Verilog · OpenROAD · Python',figure:'timing',
-  repo:'rajvardhan28-ay11/ml-assisted-static-timing-analysis',
-  summary:'I used OpenSTA results from four digital designs to train a model that predicts path slack and flags critical paths.',
-  metric:['424 timing paths','98.35% classification','4.265 ps MAE'],
+  repo:"rajvardhan28-ay11/ml-assisted-static-timing-analysis",
+  metric:["424 paths", "98.35% accuracy", "4.265 ps MAE"],
+  files:[
+   ["Build the path dataset", "scripts/build_sta_dataset.py"],
+   ["Train the models", "scripts/train_ml_improved.py"],
+   ["Check critical paths", "scripts/evaluate_critical_paths.py"]
+  ],
+  summary:"Can a model flag paths that miss their timing targets? I compared its predictions with OpenSTA across four digital designs.",
   media:[
    {src:'assets/vlsi/actual-vs-predicted.png',alt:'OpenSTA measured slack compared with machine-learning predictions',caption:'Predicted slack tracks OpenSTA results across 424 timing paths.'},
    {src:'assets/vlsi/critical-path-confusion-matrix.png',alt:'Critical path classification confusion matrix',caption:'Critical-path screening: 312 true positives, 105 true negatives, 7 total classification errors.'},
@@ -75,107 +86,173 @@ const projects = [
    {src:'assets/vlsi/openroad-routing.png',alt:'OpenROAD detailed routing view',caption:'Detailed routing view from the physical-design flow.'}
   ],
   notes:[
-   ['Complete RTL-to-timing flow','I implemented and verified an 8-bit ALU, multiplier, comparator and four-tap FIR filter. The design flow covers Icarus simulation, Yosys synthesis, OpenROAD physical implementation and OpenSTA timing analysis.'],
-   ['Physical-design experiment','I swept five clock periods and three core-utilisation levels, producing 424 path-level samples from 48 successful runs while preserving failed configurations as reproducibility artefacts.'],
-   ['Model and critical-path screening','Linear regression achieved 4.265 ps MAE and 0.9968 R² under configuration-grouped validation. The model classified slack sign with 98.35% accuracy, 99.05% precision and 98.89% F1, providing a fast screening layer rather than replacing signoff STA.']
+   ["What a timing violation means", "Slack is the time left before a signal must arrive. A path with −10 ps of slack arrives 10 picoseconds late. I used the sign of predicted slack to decide which paths to flag."],
+   ["Building the dataset", "I simulated an 8-bit ALU, multiplier, comparator and four-tap FIR filter, then used Yosys for synthesis and OpenROAD for physical design. Five clock periods and three utilisation settings gave 60 configurations. I kept the 48 successful runs and excluded the 12 failed runs from training."],
+   ["Testing on unseen configurations", "I kept paths from each physical configuration together during cross-validation. Linear regression gave the lowest mean absolute error at 4.265 ps, compared with 4.615 ps for XGBoost and 7.670 ps for random forest."],
+   ["Where the model missed", "Of 424 paths, the model correctly flagged 312 critical paths and cleared 105 others. It missed four critical paths and raised three false alarms. I use these predictions to prioritise inspection and OpenSTA to check timing."]
   ]},
  {id:'gesture',field:'robotics',title:'Gesture-controlled car',tech:'OpenCV · MediaPipe · ESP32',figure:'hand',
-  repo:'rajvardhansingh25/Gesture-Controlled-Car',
-  summary:'A real-time computer-vision interface converts hand gestures into wireless five-mode robot motion commands.',
-  metric:['5 motion modes','Live webcam','UDP control'],
+  repo:"rajvardhansingh25/Gesture-Controlled-Car",
+  metric:["5 commands", "Webcam input", "Wi-Fi via UDP"],
+  files:[
+   ["Hand tracking and UDP", "gs.py"],
+   ["ESP32 motor commands", "Gesture_controlled_car.ino"]
+  ],
+  summary:"I turned a webcam into a wireless controller. A laptop recognises five hand gestures and sends movement commands to an ESP32 over Wi-Fi.",
   notes:[
-   ['Recognising the hand','I used OpenCV and MediaPipe to extract finger positions from live webcam frames and map gestures to forward, reverse, left, right or stop.'],
-   ['Moving the car','I sent the commands over Wi-Fi using UDP. I transmitted changes immediately and repeated held commands at 200 ms intervals. The computer handles perception while the ESP32 drives the motors.']
+   ["Recognising a gesture", "I used OpenCV to read each frame and MediaPipe to locate the hand joints. Python checks which fingers are extended. Two raised fingers signal forward motion, an open palm signals backward motion and a closed fist stops the motors."],
+   ["Sending only the decision", "The laptop handles the image processing. It sends a short command over UDP whenever the gesture changes, then repeats a held command at roughly 200 ms intervals. The ESP32 never needs to process a video frame."],
+   ["Turning a command into motion", "The ESP32 listens for UDP packets and selects a motor routine. Try the hand poses above to compare the command strings with the motor functions in the Arduino sketch."]
   ]},
  {id:'ecu',field:'embedded',title:'Rear ECU firmware',tech:'STM32H723 · FDCAN · C',figure:'board',
-  repo:'rajvardhansingh25/Rear_ECU',second:'rajvardhan28-ay11/Rear_ECU_H723',
-  summary:'A real-time rear ECU firmware architecture for tractive-system sequencing and safety-prioritised CAN control.',
-  metric:['STM32H723','FDCAN2','RFE + RUN'],
+  repo:"rajvardhan28-ay11/Rear_ECU_H723",
+  second:"rajvardhansingh25/Rear_ECU",
+  metric:["STM32H723", "3 states", "500 ms delay"],
+  files:[
+   ["Enable state machine", "Core/Src/enable_logic.c"],
+   ["CAN status flags", "Core/Src/can_status.c"],
+   ["FDCAN2 callback", "Core/Src/main.c"]
+  ],
+  summary:"I wrote the STM32H723 firmware that checks the driver’s request and sequences two enable outputs for our Formula Student motor controller.",
   notes:[
-   ['Inputs and safety state','The firmware supervises TSMS, brake/interlock input, shutdown status received over CAN and Ready-to-Drive requests. CAN message handling prioritises safety-critical vehicle states.'],
-   ['Controlled activation','The ECU manages RFE and RUN outputs and applies a 500 ms delay between RFE and RUN in the H723 implementation.'],
-   ['Implementation','The STM32H723 FDCAN peripheral was configured in STM32CubeMX with receive handling, modular firmware structure and deterministic real-time execution in Embedded C.']
+   ["Reading the inputs", "The ECU reads the tractive system master switch (TSMS) and brake/interlock input (BTB) on GPIO pins. An FDCAN2 callback passes shutdown status and Ready-to-Drive requests to the CAN message handler."],
+   ["Sequencing the outputs", "The state machine starts with both outputs off. Once the startup inputs are present, it asserts RFE and records the system tick. It checks elapsed time on each update and asserts RUN after 500 ms without blocking the main loop."],
+   ["Checking state changes", "The BTB input can clear both outputs on any update. In the published version, the other three conditions are checked in OFF and RUN. Changes to those conditions during the delay are a separate case to verify before vehicle use."]
   ]},
  {id:'hmi',field:'embedded',title:'CAN / SPI / UART vehicle HMI',tech:'STM32H7 · ESP32 · Nextion',figure:'board',
-  summary:'A low-latency multi-interface system that moves vehicle data from the STM32 CAN bus to a Nextion HMI through ESP32.',
-  metric:['CAN → SPI','SPI → UART','Real-time HMI'],
+  demoSource:"demos/hmi.js",
+  metric:["CAN input", "SPI bridge", "UART display"],
+  summary:"I connected the vehicle’s CAN network to a Nextion dashboard so the driver could read telemetry without a laptop.",
   notes:[
-   ['System architecture','STM32H7 receives and processes vehicle CAN/FDCAN data, transfers telemetry to an ESP32 over SPI and sends formatted information to a Nextion HMI over UART.'],
-   ['Data flow','The system was designed around predictable packet boundaries and low-latency updates for battery, vehicle and system information displayed to the operator.'],
-   ['Responsibilities','I worked across CAN interfaces, packet exchange, ESP32 bridge firmware, UART communication and HMI data presentation.']
+   ["Reading the vehicle network", "I used the STM32H7’s FDCAN interface to receive vehicle messages. The firmware identifies each frame and extracts the values the dashboard needs, such as battery charge."],
+   ["Moving the data between processors", "I passed telemetry from the STM32H7 to an ESP32 over SPI. The ESP32 handles the display protocol, so a change to a screen field stays separate from the CAN decoder."],
+   ["Updating the screen", "The ESP32 formats a Nextion command and sends it over UART. For a missing reading, I can compare the decoded CAN value, the SPI data and the final display command to locate the break."],
+   ["Try the SPI demo", "Toggle a bit above. The orange trace changes along with the hexadecimal byte. Each white dot marks a rising clock edge where the receiver samples a bit. This example illustrates one SPI transfer using a simulated byte."]
   ]},
  {id:'mpp',field:'embedded',title:'Honda Mobile Power Pack CAN system',tech:'STM32 · CAN · BMS · SOC / SOH',figure:'battery',
-  repo:'rajvardhan28-ay11/4_MPP',
-  summary:'At Electrifuel I wrote STM32 firmware to decode CAN messages from up to four Honda battery packs and display their status over UART.',
-  metric:['4 MPP packs','CAN decoding','SOC + SOH'],
+  repo:"rajvardhan28-ay11/4_MPP",
+  metric:["Up to 4 packs", "STM32H523", "CAN to UART"],
+  files:[
+   ["Decode CAN messages", "Core/Src/can.c"],
+   ["Assign IDs and print readings", "Core/Src/main.c"],
+   ["Battery data structure", "Core/Inc/data.h"]
+  ],
+  summary:"During my Electrifuel internship, I wrote STM32 firmware to identify up to four Honda Mobile Power Packs and display each pack’s battery data separately.",
   notes:[
-   ['Internship objective','During my Embedded Systems internship at Electrifuel, I worked on battery paralleling and hot-swap integration for the Honda Mobile Power Pack project.'],
-   ['CAN communication','I helped assign CAN IDs, establish STM32 CAN communication and decode pack voltage, fault and battery status messages received from multiple MPP units.'],
-   ['Battery data','I decoded each pack’s reported state of charge and state of health alongside voltage and fault data. I also worked on local SOC and SOH algorithms in separate BMS firmware.'],
-   ['Integration and debugging','I supported PCB bring-up and used CAN, SPI and firmware debugging to isolate hardware and software faults during system integration.']
+   ["Keeping the packs separate", "Several battery packs can share one CAN bus. I worked on the ID assignment sequence so the controller could associate each incoming message with the correct pack."],
+   ["Decoding a reading", "The receive callback uses the CAN identifier to select a battery record. For example, it combines two data bytes into relative state of charge. The display code divides the raw value by 100 to obtain a percentage."],
+   ["Checking the output", "I used UART to inspect each pack’s voltage, current, temperature limits, remaining capacity and health. Seeing the pack ID alongside those values helped me trace a bad reading back to a particular message."],
+   ["Reported and calculated values", "Here the pack reports its own state of charge and state of health. In the separate BMS energy-state firmware, I worked on estimating those values from current, elapsed time and cycle count."]
   ]},
  {id:'cnn',field:'vlsi',title:'FPGA CNN accelerator',tech:'Verilog · RTL · MAC',figure:'cnn',
-  repo:'rajvardhan28-ay11/FPGA-CNN-Digit-Recognition',
-  summary:'A streaming Verilog-2005 FPGA CNN accelerator for handwritten-digit classification with parallel convolution and MAC-based dense layers.',
-  metric:['96.94% quantized accuracy','784-pixel input','14 reference frames'],
+  repo:"rajvardhan28-ay11/FPGA-CNN-Digit-Recognition",
+  metric:["8-bit model", "96.94% holdout accuracy", "14 test frames"],
+  files:[
+   ["Top-level RTL", "rtl/cnn_top.v"],
+   ["Self-checking testbench", "tb/testbench.v"],
+   ["Accuracy report", "reports/accuracy.txt"]
+  ],
+  summary:"I designed a Verilog accelerator that reads a handwritten digit one pixel at a time and scores all ten possible digits using integer arithmetic.",
   notes:[
-   ['Streaming datapath','The RTL architecture processes 784 unsigned pixels, builds 676 valid 3×3 windows and computes four convolution feature maps with registered signed sums.'],
-   ['Quantized model','The exported 8-bit model achieved 96.94% accuracy on 360 holdout images. The integer model agreed with the floating-point model on 359 of 360 images.'],
-   ['Independent verification','Four convolution outputs, ReLU quantization, 2×2 max pooling and ten parallel MAC scores are organized as one self-checking RTL flow. I compared the Python reference and streaming model on 14 frames. HDL simulation, synthesis and on-board testing are separate verification steps.']
+   ["Reusing pixels", "A 28 × 28 image arrives as 784 pixels. A line buffer retains the preceding rows so each new pixel can complete a 3 × 3 window. This produces 676 valid windows per image."],
+   ["From edges to a digit", "Four filters operate on each window in parallel. I clamp the activations to eight bits and keep the maximum in each 2 × 2 region. That leaves four 13 × 13 maps. Ten parallel accumulators score the digits, and the largest score selects the answer."],
+   ["Measuring quantisation error", "The integer reference model correctly classified 349 of 360 held-out images, compared with 350 for floating point. The two versions agreed on 359 predictions. Try the digit buttons above to see the input and the four pooled maps."],
+   ["Checking the RTL", "I compared the Python reference and streaming models on 14 test frames. The Verilog testbench checks intermediate windows, pooled values and every class score. The reported accuracy comes from the software model. Hardware timing and board performance remain separate tests."]
   ]},
  {id:'line',field:'robotics',title:'High-speed line follower',tech:'ESP32 · PID · KTIR0711S',figure:'line',
-  summary:'I used an infrared array to estimate the robot’s position and steer it through curves.',
+  demoSource:"demos/line.js",
+  metric:["Infrared array", "ESP32", "PID steering"],
+  summary:"I built an ESP32 robot that follows a track by measuring how far the line has moved from the centre of its infrared sensor array.",
   notes:[
-   ['Position error','I read the KTIR0711S infrared sensor array and estimated how far the centre of the robot was from the line.'],
-   ['Motor correction','The PID controller on the ESP32 converts that error into a difference between the left and right motor speeds.']
+   ["Measuring position", "The KTIR0711S sensors respond to changes in reflected infrared light. I use the pattern across the array to estimate whether the line is left of centre, right of centre or directly underneath the robot."],
+   ["Steering through a bend", "The proportional term responds to the current offset, the integral term accumulates persistent bias and the derivative term responds to rapid changes. I use the correction to drive the wheels at different speeds."],
+   ["Try a steering correction", "Move the line in the demo. When the line moves left, the left wheel slows and the right wheel speeds up. The demo isolates the proportional response so the direction of each correction is easy to see. The wheel speeds are illustrative."]
   ]},
  {id:'emg',field:'embedded',title:'Muscle fatigue monitor',tech:'ESP32 · Python · Chart.js',figure:'wave',
-  repo:'rajvardhansingh25/EMG-Fatigue-Muscle-Detector',
-  summary:'A live dashboard that compares muscle activity with changes in the EMG frequency spectrum.',
+  repo:"rajvardhan28-ay11/EMG-Fatigue-Muscle-Detector",
+  second:"rajvardhansingh25/EMG-Fatigue-Muscle-Detector",
+  metric:["1 kHz sampling", "256 samples per block", "FFT analysis"],
+  files:[
+   ["ESP32 signal processing", "Phase3_FinalCode/sketch_mar1a.ino"],
+   ["Serial bridge", "Dahsboard/bridge.py"],
+   ["Live dashboard", "Dahsboard/dashboard.html"]
+  ],
+  summary:"I built an ESP32 monitor that compares the strength of a muscle signal with changes in its frequency content during a contraction.",
   notes:[
-   ['Signal processing','I filtered the signal on an ESP32 and calculated its RMS amplitude to track muscle activity. I used an FFT to estimate median frequency and track shifts associated with fatigue.'],
-   ['Live visualisation','I streamed the readings to a Python bridge and displayed activity, median frequency and a fatigue index on a live dashboard.']
+   ["Sampling muscle activity", "The ESP32 samples the EMG signal at 1 kHz. For each block of 256 readings, I remove the mean and compute the root mean square amplitude to track how strong the activity is."],
+   ["Comparing with a baseline", "I apply a Hamming window and a fast Fourier transform to the signal before rectification. The firmware compares the median frequency with a relaxed baseline. It flags a drop greater than 15% only when the amplitude also clears an activity threshold."],
+   ["Displaying the result", "A Python bridge reads the serial stream and serves the values to a browser dashboard. Plotting amplitude beside the frequency shift makes it easier to inspect why the prototype raised a flag."]
   ]},
  {id:'traffic',field:'vlsi',title:'Three-way traffic controller',tech:'Verilog · Finite state machine',figure:'lights',
-  repo:'rajvardhan28-ay11/Verilog-Traffic-Control-FSM',
-  summary:'I designed a six-state controller for a T-junction, coordinating four signal groups in Verilog.',
+  repo:"rajvardhan28-ay11/Verilog-Traffic-Control-FSM",
+  metric:["6 states", "4 signal groups", "23 LUTs"],
+  files:[
+   ["Controller RTL", "Traffic-Light-Controller-using-Verilog-master/Verilog code"],
+   ["Simulation testbench", "Traffic-Light-Controller-using-Verilog-master/Verilog testbench"]
+  ],
+  summary:"I designed a six-state Verilog controller to coordinate two main-road signals, a turning lane and a side road at a T-junction.",
   media:[{src:'assets/robotics/traffic-light-system-design.png',alt:'Hand-drawn T-junction traffic-light system design',caption:'The original T-junction state plan used to map the signal sequence.'}],
   notes:[
-   ['State transitions','I sequenced the red, yellow and green outputs for a three-way junction in Verilog. The logic coordinates the two main-road signals, a turning lane and the side road.'],
-   ['Visual model','The interactive view steps through the output states independently of clock timing. The Vivado resource report lists 23 LUTs, six flip-flops and 14 I/O pins.']
+   ["Mapping the junction", "M1 and M2 represent the main road, MT the turn lane and S the side road. I assigned each group a three-bit output for red, yellow and green. Each state sets all four outputs together."],
+   ["Following one cycle", "In S1 both through signals are green. M2 changes to yellow in S2, then the turn lane opens in S3. M1 and the turn lane change to yellow in S4. The side road receives green in S5 and yellow in S6 before the cycle repeats."],
+   ["Checking the sequence", "The testbench drives the clock and reset so I can inspect the transitions in the waveform. The buttons above step through the output patterns independently of the counter. Vivado reported 23 LUTs, six flip-flops and 14 I/O pins for this design."]
   ]},
  {id:'bms',field:'embedded',title:'Battery monitoring firmware',tech:'STM32 · SPI · BMS',figure:'battery',
-  repo:'rajvardhan28-ay11/soc_soh_int',
-  summary:'STM32 BMS firmware for battery measurements, fault reporting, CAN telemetry and SOC/SOH development.',
-  metric:['SPI BMS data','SOC calculation','SOH estimation'],
+  repo:"rajvardhan28-ay11/soc_soh_int",
+  entry:"Core/Src/afe_bridge.c",
+  metric:["STM32H723", "SPI readout", "500 ms test loop"],
+  files:[
+   ["Cell readings", "Core/Src/afe_bridge.c"],
+   ["Fault handling", "Core/Src/bms.c"],
+   ["Bench test loop", "Core/Src/main.c"]
+  ],
+  summary:"I wrote STM32 firmware to read individual cell voltages, check the battery monitor’s response and report faults during bench testing.",
   notes:[
-   ['Battery interface','The firmware establishes SPI communication with the battery monitor and reads cell voltages and fault codes.'],
-   ['CAN telemetry','The system defines the data exchange for pack voltage, cell faults, charger-relay state, individual cell voltages and error codes.'],
-   ['Battery algorithms','Development covers local state-of-charge calculation and storage of SOC estimates, with state-of-health estimation and passive balancing identified in the engineering roadmap.']
+   ["Reading the cell monitor", "I used SPI to configure the battery monitor, start a voltage conversion and read the register groups. The interface checks the returned packet for communication errors before passing readings to the BMS."],
+   ["Separating faults", "A communication error and a cell voltage outside its limits need different checks. I keep the monitor error status alongside the individual cell values, pack voltage and fault flags in the serial output."],
+   ["Checking a bench reading", "The test loop prints the first three cell voltages, pack total and fault bits every 500 ms. This lets me compare a suspect channel with the rest of the pack and see whether a fault repeats."],
+   ["Where this fits", "This part of the shared BMS repository covers measurement and fault handling. The energy-state module uses those readings to track charge and health. The bench configuration leaves the current input at zero."]
   ]},
  {id:'iso-bms',field:'embedded',title:'isoSPI BMS energy-state firmware',tech:'STM32 · isoSPI · SOC / SOH',figure:'battery',
-  summary:'BMS firmware for aggregating cell voltages by stack and tracking pack state through coulomb counting, energy totals and cycle-based state-of-health estimates.',
-  metric:['Stack-voltage aggregation','Coulomb-counted SOC','Cycle-based SOH'],
+  repo:"rajvardhan28-ay11/soc_soh_int",
+  entry:"Core/Src/energystate.c",
+  metric:["Stack voltage", "Coulomb counting", "Cycle-based health"],
+  files:[
+   ["Charge and health functions", "Core/Src/energystate.c"],
+   ["Update loop", "Core/Src/bms.c"],
+   ["Bench configuration", "Core/Inc/config.h"]
+  ],
+  summary:"I developed the part of the battery firmware that tracks charge moving into and out of a pack and estimates how much usable capacity remains.",
   notes:[
-   ['Stack-voltage aggregation','The firmware sums cell voltages into per-stack totals and provides the combined values for battery-state reporting and test output.'],
-   ['Coulomb counting','Current and elapsed time feed the energy-state calculation. Charge and discharge update separate amp-hour and watt-hour counters and remaining capacity.'],
-   ['State of charge','SOC is calculated from remaining capacity relative to the configured capacity, adjusted by the SOH value, and clamped to a 0–100% range.'],
-   ['Cycle-based SOH','SOH is estimated from the saved cycle count, decreasing by one percentage point every 65 cycles and bounded at 80%. The current code responds to over- and under-voltage faults by adjusting remaining capacity; explicit SOH decrements for those faults are commented out.']
+   ["From cells to a stack", "I group cell voltages by stack and sum them. This gives the energy calculation a voltage total while keeping the individual readings available for fault checks."],
+   ["Counting charge", "Current multiplied by elapsed time tells me how much charge moved. I track charge and discharge separately in amp-hours and combine those amounts with voltage to track energy in watt-hours."],
+   ["Estimating charge and health", "State of charge compares remaining charge with estimated full capacity. The current state-of-health model reduces capacity by one percentage point per 65 cycles, with an 80% floor. This is a cycle-based approximation of ageing."],
+   ["What the bench can verify", "The public test configuration feeds zero current into the estimator. It demonstrates the idle calculation. Validating charge and discharge accuracy still requires measured current over a complete cycle."]
   ]},
  {id:'eog',field:'robotics',title:'Personalized EOG gaze estimation',tech:'EOG · Signal processing · Machine learning',figure:'eog',
-  summary:'A camera-free eye-tracking pipeline that estimates horizontal and vertical gaze direction from EOG signals, then personalizes the model with a short calibration.',
-  metric:['1,800 trials','6 participants','20-point calibration'],
+  demoSource:"demos/eog.js",
+  metric:["1,800 trials", "6 participants", "20 targets"],
+  summary:"I estimated where a person was looking from electrical signals around the eyes, then tested how much a short personal calibration reduced the error.",
   notes:[
-   ['From signal to trial','I built a preprocessing pipeline for six participants, extracting 300 forward eye-movement trials per person, filtering slow baseline drift and resampling each trial to a consistent 256-sample, two-channel representation.'],
-   ['Generalization across people','I evaluated models using leave-one-subject-out validation so each test participant was unseen during training. A feature-based Random Forest reached average errors of 3.265° horizontal and 2.167° vertical before personal calibration.'],
-   ['A practical calibration','A fixed 20-point gaze grid personalizes the model without relying on knowledge of a new user’s future gaze distribution. The final cross-subject result was 2.283° horizontal MAE and 1.814° vertical MAE.'],
-   ['Honest limits','The dataset contains six participants. Performance is still person-dependent, and the promising CNN result was measured on one held-out participant only rather than the full LOSO protocol.']
+   ["Preparing the recordings", "I extracted 300 eye movements from each of six participants. I filtered slow baseline drift and resampled every trial into 256 samples on each of two channels, one horizontal and one vertical."],
+   ["Testing a new person", "I trained a random forest on five participants and tested it on the sixth, rotating through all six. Before calibration, the mean absolute error was 3.265° horizontally and 2.167° vertically."],
+   ["Calibrating with 20 targets", "Using a fixed grid of 20 gaze targets reduced the average errors to 2.283° and 1.814°. Switch between the two views above to see which axis benefited more. Smaller values mean the estimate landed closer to the target."],
+   ["Limits of the study", "The evaluation covers six people, and errors vary by participant. I also explored a CNN on one held-out participant, so I report the random forest results for the full comparison."]
   ]},
  {id:'eeg',field:'embedded',title:'Brain–computer interface',tech:'Arduino · EEG · Python',figure:'brain',
-  summary:'I used changes in EEG signals to control a video game hands-free.',
+  repo:"rajvardhan28-ay11/BCI-project-EEG",
+  metric:["512-sample windows", "SVM classifier", "2 key commands"],
+  files:[
+   ["Arduino acquisition", "signal/signal.ino"],
+   ["Model training", "Prediction.ipynb"],
+   ["Live game input", "prediction.py"]
+  ],
+  summary:"I adapted an EEG game controller that converts a short window of brainwave data into one of two keyboard inputs.",
   notes:[
-   ['Acquisition and processing','I collected EEG data with an Arduino and processed it in Python to distinguish focus from relaxation.'],
-   ['Game input','I mapped changes between the two states to game commands, creating a hands-free input for the game.']
+   ["Recording two states", "A BioAmp EXG Pill picks up the electrical signal and an Arduino streams it to Python over USB. I used recordings labelled relaxed and attentive to train a support vector machine."],
+   ["Extracting features", "The live program processes 512 samples at a time. It filters the signal, measures the energy in the delta, theta, alpha and beta bands and scales the features before classification."],
+   ["Controlling the game", "The classifier maps relaxed to Space and attentive to W. Python holds the selected key for one second and releases it. The on-screen class output lets me compare the model’s prediction with the game’s response."],
+   ["Project origin", "I adapted Umang Bansal’s open-source BCI work. My repository includes the Arduino sketch, data collection script, training notebook and live prediction code."]
   ]}
 ];
 

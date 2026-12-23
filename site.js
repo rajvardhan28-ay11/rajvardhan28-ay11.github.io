@@ -80,9 +80,27 @@ function home(){
 }
 
 const artFor=p=>p.media?.length?`<img src="${p.media[0].src}" alt="${p.media[0].alt}" loading="lazy">`:art(p.figure)
+// Project and source links are separate so the entire card stays keyboard accessible.
+const githubFile=(repo,file)=>'https://github.com/'+repo+'/blob/main/'+file.split('/').map(encodeURIComponent).join('/')
+function codeLink(p,compact=false){
+ const demo=p.demoSource&&!p.repo
+ if(!demo&&!p.repo)return ''
+ const url=demo?githubFile('rajvardhan28-ay11/rajvardhan28-ay11.github.io',p.demoSource)
+  :p.entry?githubFile(p.repo,p.entry):'https://github.com/'+p.repo
+ const label=demo?'Demo on GitHub':p.repoLabel||(compact?'GitHub':'View on GitHub')
+ return `<a href="${url}" class="source-link ${compact?'':'btn hot'}" aria-label="${label} — ${p.title}">${icons[2]}${label} <span aria-hidden="true">↗</span></a>`
+}
+function codeGuide(p){
+ if(!p.files?.length||!p.repo)return ''
+ return `<div class="code-guide">${tag('Inside the code')}
+ ${p.files.map(([label,file])=>`<a href="${githubFile(p.repo,file)}"><b>${label}</b><code>${file.split('/').pop()} ↗</code></a>`).join('')}
+ </div>`
+}
 function cards(list){
- return `<div class="cards">${list.map(p=>`<a class="card anim" href="project.html?id=${p.id}" data-search="${[p.field,p.title,p.tech,p.summary].join(' ').toLowerCase()}">
- <div class="plate">${artFor(p)}</div><small>${p.tech}</small><h3>${p.title}</h3><p>${p.summary}</p></a>`).join('')}</div>`
+ return `<div class="cards">${list.map(p=>`<article class="card anim" data-search="${[p.field,p.title,p.tech,p.summary,...p.notes.flat()].join(' ').toLowerCase().replaceAll('"','&quot;')}">
+ <a class="card-body" href="project.html?id=${p.id}">
+ <div class="plate">${artFor(p)}</div><small>${p.tech}</small><h3>${p.title}</h3><p>${p.summary}</p>
+ <span class="read-project">View project →</span></a>${codeLink(p,true)}</article>`).join('')}</div>`
 }
 function heading(label,name,copy='',id='signal',extra=''){
  return `<div class="wrap pagehead ${id}"><div>${tag(label)}${title(name)}${copy?'<p>'+copy+'</p>':''}${extra}</div><div class="visual">${scene(id)}</div></div>`
@@ -129,16 +147,20 @@ function detail(){
  const group=fields.find(f=>f.id===p.field)
  const more=projects.filter(a=>a.field===p.field&&a!==p).slice(0,3)
  main.innerHTML=`<div class="wrap case">
- ${link(group.id+'.html',''+group.name,'underline')}
+ ${link('projects.html?field='+group.id,'← '+group.name+' projects','underline')}
  <div class="case-top"><div>${tag(p.tech)}${title(p.title)}<p>${p.summary}</p>
- <div class="actions">${[p.repo,p.second].map((r,i)=>r?btn('https://github.com/'+r,i?'H723 source':'GitHub','hot'):'').join('')}</div></div>
- <div class="feature ${p.field}">${p.id==='hmi'?scopePanel():p.id==='timing'?scene('vlsi'):['emg','eog','eeg'].includes(p.id)?scene('signal'):`<div class="plate" id="demo">${art(p.figure)}</div>`}<div id="controls"></div></div></div>
+ <div class="actions source-actions">${codeLink(p)}
+ ${p.second?link('https://github.com/'+p.second,'@'+p.second.split('/')[0]+' ↗','underline'):''}
+ ${p.entry?link('https://github.com/'+p.repo,'Full repository ↗','underline'):''}</div>
+ ${p.demoSource&&!p.repo?'<small class="demo-note">This link opens the browser demo. The full project has no public repository.</small>':''}</div>
+ <div class="feature ${p.field}">${p.id==='hmi'?scopePanel():p.id==='timing'?scene('vlsi'):['emg','eeg'].includes(p.id)?scene('signal'):`<div class="plate" id="demo">${art(p.figure)}</div>`}<div id="controls"></div></div></div>
  ${p.metric?`<div class="metrics">${p.metric.map(m=>'<b>'+m+'</b>').join('')}</div>`:''}
- <div class="longread"><aside>${tag('Project notes')}<h2>How it<br>works<i>.</i></h2>${p.media?'':scene('signal')}</aside><div class="notes">
+ <div class="longread"><aside>${tag('Project notes')}<h2>How it<br>works<i>.</i></h2>${codeGuide(p)}</aside><div class="notes">
  ${p.notes.map(([n,t],i)=>`<section><small>${num(i+1)} / ${group.label}</small><h3>${n}</h3><p>${t}</p></section>`).join('')}</div></div>
  ${p.media?'<div class="gallery"></div>':''}
  <div class="pad"><h2>More work<i>.</i></h2>${cards(more)}</div></div>`
  if(p.media)gallery(p.media)
+ if(p.id==='hmi')setupScope()
  demoProject(p.id)
 }
 function gallery(media){
@@ -158,40 +180,6 @@ function gallery(media){
  $('dialog').onclick=()=>$('dialog').close()
  if(media.length===1)document.querySelectorAll('.viewer button:not(#enlarge), .thumbs').forEach(b=>b.hidden=true)
  show(0)
-}
-// Interactive SPI example. Mode 0 samples on rising clock edges, most significant bit first.
-function scopePanel(){
- return `<div class="scope">
- <div class="scope-title"><strong>SPI</strong><small>Mode 0 · MSB first</small><output aria-live="polite" id="byte"></output></div>
- <svg viewBox="0 0 720 322" aria-label="Simulated SPI timing diagram" role="img"></svg>
- <div class="bitrow">${repeat(8,i=>`<button type="button" aria-label="Toggle bit ${7-i}"></button>`)}</div>
- <small>Tap a bit to change the signal</small></div>`
-}
-function setupScope(){
- const buttons=[...document.querySelectorAll('.bitrow button')]
- if(!buttons.length)return
- let data=0xA5
- function update(){
-  $('#byte').textContent='0x'+data.toString(16).padStart(2,'0').toUpperCase()
-  let clock='M92 179H132',mosi='M92 274H114'
-  buttons.forEach((b,i)=>{
-   let high=!!(data&(1<<(7-i)))
-   b.textContent=+high;b.setAttribute('aria-pressed',high)
-   clock+='V124h35v55h35'
-   mosi+='V'+(high?219:274)+'h70'
-  })
-  $('.scope svg').innerHTML=`<defs><pattern id="grid" width="35" height="22" x="27" patternUnits="userSpaceOnUse"><path d="M35 0H0V22" stroke="#344346" fill="none" stroke-width="1.5"/></pattern></defs>
-  <path d="M92 14H702V308H92Z" fill="url(#grid)"/>
-  ${['CS','SCK','MOSI'].map((label,i)=>txt(47,75+i*95,label,22)).join('')}
-  ${repeat(8,i=>path('M'+(132+i*70)+' 114v175','#c1e8ec45',2))}
-  ${path('M92 36H103V85H685V36H702','#ffc855',5)}
-  ${path(clock+'H702','#8de6de',5)}
-  ${path(mosi+'V274H702','#ff7755',5)}
-  ${repeat(8,i=>dot(132+i*70,(data&(128>>i))?219:274,5,'white'))}
-  <path class="scan" d="M92 14V309" stroke="#fff" stroke-width="2" opacity=".7"/>`
- }
- buttons.forEach((b,i)=>b.onclick=()=>{data^=128>>i;update()})
- update()
 }
 // Geometric, engraved medal on a circuit pattern. The participation mark carries no rank.
 function badge(rank){
@@ -246,6 +234,5 @@ function setupHonours(){
 }
 if(field)main.innerHTML=chapter(field)+strip()
 else ({index:home,achievements:()=>{main.innerHTML=honours()},about:story,experience:story,projects:catalogue,project:detail,skills:skillsPage,resume,contact})[page]()
-setupScope()
 setupHonours()
 startMotion()

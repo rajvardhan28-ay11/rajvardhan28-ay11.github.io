@@ -443,3 +443,35 @@ nav{gap:clamp(15px,1.8vw,36px)}
  body[data-page="resume"] .pagehead .visual{height:min(23vw,12svh)}
  body[data-page="resume"] .listings>div{padding-block:18px}
 }
+
+/* Give the case study and the code independent, visible targets. */
+.card{position:relative;display:flex;flex-direction:column;min-width:0}
+.card-body{display:flex;flex-direction:column;flex:1}
+.card-body p{margin-bottom:22px}
+.read-project,.source-link{display:inline-flex;align-items:center;gap:8px;font-weight:bold}
+.read-project{margin-top:auto;min-height:46px;font-size:15px;border-top:1px solid var(--line)}
+.source-link svg{width:19px;height:19px;flex:none}
+.card .source-link{position:absolute;right:0;bottom:0;min-height:46px;font-size:14px;color:#a82918}
+.card .source-link:hover,.code-guide a:hover b{text-decoration:underline;text-underline-offset:4px}
+.card .source-link span{font-size:17px}
+.source-actions{gap:18px;flex-wrap:wrap}
+.source-actions .underline{font-size:14px}
+.demo-note{margin-top:16px;text-transform:none;letter-spacing:0;max-width:46ch;color:#595854}
+.code-guide{margin-top:36px;width:min(95%,440px)}
+.code-guide .tag{margin-bottom:14px}
+.code-guide a{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:15px 0}
+.code-guide a:last-child{border-bottom:1px solid var(--line)}
+.code-guide code{font:700 14px var(--mono);color:#a82918;overflow-wrap:anywhere}
+.track-control{display:flex;align-items:center;gap:12px;padding:14px;background:#12252c;color:var(--paper);font-size:14px}
+.track-control input{min-width:52px;flex:1;width:100%;accent-color:#ff6748;cursor:grab}
+.track-control button{color:#8de6de;font-weight:bold;padding:7px 4px}
+@media(max-width:840px){
+ .case .longread aside{display:block}
+ .code-guide{margin-top:24px;width:100%}
+ .code-guide .tag{display:flex}
+}
+@media(max-width:380px),(min-width:1051px) and (max-width:1140px){
+ .card .source-link,.read-project{font-size:13px;gap:5px}
+ .card .source-link svg{width:16px}
+}
+.source-actions .btn.hot:after{display:none}
