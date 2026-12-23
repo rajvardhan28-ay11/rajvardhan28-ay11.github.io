@@ -51,7 +51,7 @@ const fields = [
 // A project appears automatically in the gallery and gets its own page.
 // Use a unique lowercase id. Figure options are shown in README.md.
 const projects = [
- {id:'ojas',field:'embedded',title:'Formula Student EV',tech:'Team Ojas Racing · CAN · BAMOCAR',figure:'car',
+ {id:'ojas',field:'embedded',title:'Formula Student EV',tech:'Team Ojas Racing · CAN · BAMOCAR',figure:'can',
   summary:'Electrical leadership across vehicle integration, power distribution, CAN architecture and real-time perception.',
   metric:['Electrical Principal Engineer','Perception Lead'],
   notes:[

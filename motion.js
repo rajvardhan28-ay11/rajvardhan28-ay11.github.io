@@ -68,7 +68,7 @@ function studio(canvas,mode){
    fill('M74 362L133 335L283 322L130 353Z',red)
    fill('M48 376L144 385L165 416L45 412Z',ink)
    box(51,394,81,6,red);box(314,393,296,8,red)
-   word('OJAS',391,369,27);word('FORMULA STUDENT',527,323,13,paper)
+   word('OJAS',391,369,27);word('FORMULA STUDENT',527,323,10,paper)
    for(let i=0;i<6;i++)line([[568+i*9,266],[559+i*9,284]],ink,3)
    wheel(226,78,-t*7-q*9);wheel(706,85,-t*7-q*9)
   })

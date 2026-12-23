@@ -38,12 +38,12 @@ Paste the following inside the projects array, above the first project. Replace 
 - Choose embedded, vlsi or robotics for the field.
 - For a project without public code, remove the repo line. For two repositories, add a second property named second using the same owner/repository format.
 - Optional **media** is an array of image objects with a local `src`, descriptive `alt` text and a `caption`. The first image appears on project cards and the detail page adds selectable thumbnails and an enlarged image viewer. Keep image paths relative to index.html.
-- Figure choices include board, car, wave, hand, line, brain and battery. The timing, cnn and lights figures have project-specific data or demos.
+- Figure choices include board, can, wave, hand, line, brain and battery. The timing, cnn and lights figures have project-specific data or demos.
 - To share a project, use the address shown when you open it, such as project.html?id=ojas.
 
 ## Design files
 
-- **site.js** contains navigation, the racing poster and domain scenes, home-page shortcuts, searchable project gallery, project pages and expanded About story.
+- **site.js** contains navigation, the homepage workbench and domain scenes, home-page shortcuts, searchable project gallery, project pages and expanded About story.
 - **map.js** powers the searchable domain-based skills lab. **visuals.js** draws the project graphics and interactive demos.
 - **style.css** controls typography, colours and mobile layouts. **icons.js** holds the logo and social icons.
 - **board.webp**, **chip.webp**, **rover.webp** and **car.webp** are illustrative renders. Replace with your own pictures using the same names. The project case studies also use the supplied STA plots and traffic-controller diagram under `assets`.
@@ -58,7 +58,7 @@ The UTRIP academic CV is intentionally excluded from the published site and igno
 ## Racing theme
 
 - Edit the profile, projects, skills and experience in `portfolio.js`. The homepage features one project per domain. Change the three IDs in the featured list in site.js. The short domain descriptions are in `site.js`.
-- The homepage illustration in `lab.webp` shows a robot placing a chip on a circuit board. Its interactive labels are defined in `workbench()` in `site.js`. The illustrated car, chip and robot arm in `motion.js` respond to the page scroll and pointer. Motion follows the device preference and the header pause button.
+- The homepage illustration in `lab.webp` shows a robot placing a chip on a circuit board. Its interactive labels are defined in `workbench()` in `site.js`. The running Formula Student car appears on Embedded and About only. The homepage uses the SPI demo and the Team Ojas project uses a CAN diagram. The animations are in `motion.js`. Motion follows the device preference and the header pause button.
 - The interactive model in `visuals.js` reads the 8-bit weights and example images in `digits.js`. The browser reproduces the fixed-point reference algorithm. This is a software demonstration. The ECU, display and battery examples explain the signal sequence without connecting to the vehicle.
 - The local Barlow Condensed font is distributed under the license in `Barlow-OFL.txt`.
 

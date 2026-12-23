@@ -8,7 +8,21 @@ const sample=[1,1,0,0,0,1,1,1,0,0,0,1,1,1,0,0,0,1,1,1,0,0,0,1,1],kernel=[1,0,-1,
 function sum(i){return kernel.reduce((s,k,j)=>s+k*sample[(Math.floor(i/3)+Math.floor(j/3))*5+(i%3)+j%3],0)}
 function art(id,step=0){
  let s=''
- if(['car','board'].includes(id))return `<img alt="${id==='car'?'Formula Student EV':'Microcontroller board'} illustration" src="${id}.webp">`
+ if(id==='board')return '<img alt="Microcontroller board illustration" src="board.webp">'
+ if(id==='can'){
+  // A conceptual view of the vehicle network, independent of the racing animation.
+  const nodes=['Rear ECU','BMS','STM32H7']
+  s=repeat(21,i=>path('M'+i*21+' 0v235','#202d31',1))+
+    repeat(12,i=>path('M0 '+i*21+'h420','#202d31',1))+
+    txt(210,41,'VEHICLE CAN BUS',19)+
+    path('M26 156H394',orange,3)+path('M26 178H394','#80d9cd',3)+
+    repeat(3,i=>{
+     const x=78+132*i
+     return path('M'+(x-6)+' 119V156',orange,2)+path('M'+(x+6)+' 119V178','#80d9cd',2)+
+       rect(x-51,72,102,47,'#1e292d')+txt(x,101,nodes[i],16)+
+       dot(x-6,156,5)+dot(x+6,178,5,'#80d9cd')
+    })+txt(128,214,'CAN H',14,orange)+txt(292,214,'CAN L',14,'#80d9cd')
+ }
  if(id==='timing')s=repeat(8,i=>path('M'+(48+i*50)+' 28v197','#48372d',1))+repeat(4,i=>path('M35 '+(58+i*48)+'h360','#48372d',1))+dot(124,115,78,orange)+`<circle cx="124" cy="115" r="78" fill="none" stroke="#fff6e3" stroke-width="9" stroke-dasharray="8 490" transform="rotate(-90 124 115)"/>`+dot(124,115,69,'#141311')+txt(124,122,'98.35%',28)+txt(298,96,'417 / 424',26)+txt(298,124,'slack signs correct')+txt(298,160,'4.265 ps MAE',17,orange)
  if(id==='hand')s=[[167,168,127,147,104,117],[181,121,156,82,145,47,136,23],[210,111,204,72,201,44,198,13],[245,115,253,76,260,48,264,25],[275,135,295,111,305,87,315,69]].map(a=>path('M220 216L'+a.join(' '))+repeat(a.length/2,k=>dot(a[2*k],a[k*2+1]))).join('')+path('M167 168L181 121 210 111 245 115 275 135M65 57V18H104M315 18H354V57M65 180V219H104M315 219H354V180')+dot(220,216)
  if(id==='wave'||id==='brain')s=repeat(3,k=>path('M15 '+(55+k*62)+repeat(389,x=>' L'+(15+x)+' '+(55+k*62+(id==='wave'?Math.sin(x*2.8+k)*Math.cos(x*.31)*Math.pow(Math.sin(x*.025+k),4)*36:Math.sin(x*.14+k)*14+Math.cos(x*.5)*5+Math.sin(x*2)*4))),k===1?orange:white,1.4))

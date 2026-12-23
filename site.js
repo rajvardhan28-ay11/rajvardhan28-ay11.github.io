@@ -102,7 +102,7 @@ function catalogue(){
 }
 function story(){
  const about=page==='about'
- main.innerHTML=(about?heading('About me · VIT Vellore','Rajvardhan<br>Singh',profile.intro,'robotics',btn('experience.html','Experience')):heading('Engineering & education','Experience','','signal',btn('#achievements','Achievements')))+
+ main.innerHTML=(about?heading('About me · VIT Vellore','Rajvardhan<br>Singh',profile.intro,'embedded',btn('experience.html','Experience')):heading('Engineering & education','Experience','','signal',btn('#achievements','Achievements')))+
  `<div class="wrap longread"><aside>${tag(about?'What drives me':'Track record')}<h2>${about?'In the lab':'My journey'}<i>.</i></h2>${scene(about?'signal':'robotics')}</aside>
  <div class="notes">${(about?[
  ['Team Ojas Racing','One message, three interfaces','Formula Student EV','When a reading changes on our dashboard, I can follow it back through the Nextion display, a UART connection, the ESP32, SPI and the STM32 reading the CAN bus. As Electrical Principal Engineer and Perception Lead, I work across that entire chain.','project.html?id=hmi'],
@@ -129,7 +129,7 @@ function detail(){
  ${link(group.id+'.html',''+group.name,'underline')}
  <div class="case-top"><div>${tag(p.tech)}${title(p.title)}<p>${p.summary}</p>
  <div class="actions">${[p.repo,p.second].map((r,i)=>r?btn('https://github.com/'+r,i?'H723 source':'GitHub','hot'):'').join('')}</div></div>
- <div class="feature ${p.field}">${p.id==='ojas'?scene('embedded'):p.id==='timing'?scene('vlsi'):['emg','eog','eeg'].includes(p.id)?scene('signal'):`<div class="plate" id="demo">${art(p.figure)}</div>`}<div id="controls"></div></div></div>
+ <div class="feature ${p.field}">${p.id==='timing'?scene('vlsi'):['emg','eog','eeg'].includes(p.id)?scene('signal'):`<div class="plate" id="demo">${art(p.figure)}</div>`}<div id="controls"></div></div></div>
  ${p.metric?`<div class="metrics">${p.metric.map(m=>'<b>'+m+'</b>').join('')}</div>`:''}
  <div class="longread"><aside>${tag('Project notes')}<h2>How it<br>works<i>.</i></h2>${p.media?'':scene('signal')}</aside><div class="notes">
  ${p.notes.map(([n,t],i)=>`<section><small>${num(i+1)} / ${group.label}</small><h3>${n}</h3><p>${t}</p></section>`).join('')}</div></div>
