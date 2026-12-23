@@ -58,7 +58,7 @@ The UTRIP academic CV is intentionally excluded from the published site and igno
 ## Racing theme
 
 - Edit the profile, projects, skills and experience in `portfolio.js`. The homepage features one project per domain. Change the three IDs in the featured list in site.js. The short domain descriptions are in `site.js`.
-- The homepage illustration in `lab.webp` shows a robot placing a chip on a circuit board. Its interactive labels are defined in `workbench()` in `site.js`. The running Formula Student car appears on Embedded and About only. The homepage uses the SPI demo and the Team Ojas project uses a CAN diagram. The animations are in `motion.js`. Motion follows the device preference and the header pause button.
+- The homepage illustration in `lab.webp` shows a robot placing a chip on a circuit board. Its interactive labels are defined in `workbench()` in `site.js`. The running Formula Student car appears in the Embedded Systems section on the homepage, on the dedicated Embedded page and on About. The SPI demo is on the vehicle HMI project page. The Team Ojas project uses a CAN diagram. The animations are in `motion.js`. Motion follows the device preference and the header pause button.
 - The interactive model in `visuals.js` reads the 8-bit weights and example images in `digits.js`. The browser reproduces the fixed-point reference algorithm. This is a software demonstration. The ECU, display and battery examples explain the signal sequence without connecting to the vehicle.
 - The local Barlow Condensed font is distributed under the license in `Barlow-OFL.txt`.
 

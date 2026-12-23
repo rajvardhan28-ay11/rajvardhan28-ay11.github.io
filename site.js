@@ -30,13 +30,12 @@ const descriptions={
 }
 function chapter(f,hero=false){
  const id=f.id
- const board=id==='embedded'&&!hero
  const description=id==='embedded'&&hero?'As Electrical Principal Engineer at Team Ojas Racing, I write ECU firmware and bring up the CAN network on our electric Formula Student car. I also worked on battery management at Electrifuel.':descriptions[id]
  return `<section class="chapter ${id} ${hero?'full':''}" id="${id}">
  <div class="wrap"><div class="chapter-copy">${tag(f.subtitle)}
  <${hero?'h1':'h2'}>${f.name.replace(' ','<br>')}<i>.</i></${hero?'h1':'h2'}>
  <p>${description}</p><div class="actions">${hero?link('#work','See projects','btn'):btn(id+'.html','Explore '+f.label)}${hero?link('skills.html?field='+id,'Skills','underline'):''}</div></div>
- <div class="visual">${board?scopePanel():scene(id)}</div></div></section>`
+ <div class="visual">${scene(id)}</div></div></section>`
 }
 // Clickable parts of the illustrated workbench. Coordinates use the artwork's native aspect ratio.
 function workbench(){
@@ -129,7 +128,7 @@ function detail(){
  ${link(group.id+'.html',''+group.name,'underline')}
  <div class="case-top"><div>${tag(p.tech)}${title(p.title)}<p>${p.summary}</p>
  <div class="actions">${[p.repo,p.second].map((r,i)=>r?btn('https://github.com/'+r,i?'H723 source':'GitHub','hot'):'').join('')}</div></div>
- <div class="feature ${p.field}">${p.id==='timing'?scene('vlsi'):['emg','eog','eeg'].includes(p.id)?scene('signal'):`<div class="plate" id="demo">${art(p.figure)}</div>`}<div id="controls"></div></div></div>
+ <div class="feature ${p.field}">${p.id==='hmi'?scopePanel():p.id==='timing'?scene('vlsi'):['emg','eog','eeg'].includes(p.id)?scene('signal'):`<div class="plate" id="demo">${art(p.figure)}</div>`}<div id="controls"></div></div></div>
  ${p.metric?`<div class="metrics">${p.metric.map(m=>'<b>'+m+'</b>').join('')}</div>`:''}
  <div class="longread"><aside>${tag('Project notes')}<h2>How it<br>works<i>.</i></h2>${p.media?'':scene('signal')}</aside><div class="notes">
  ${p.notes.map(([n,t],i)=>`<section><small>${num(i+1)} / ${group.label}</small><h3>${n}</h3><p>${t}</p></section>`).join('')}</div></div>
