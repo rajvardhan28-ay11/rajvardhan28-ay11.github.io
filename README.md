@@ -1,69 +1,107 @@
-# Rajvardhan Singh — portfolio source
+<p align="center">
+  <a href="https://rajvardhan28-ay11.github.io/">
+    <img src="./lab.webp" width="225" alt="A robotic arm placing a chip on a circuit board">
+  </a>
+</p>
 
-Unzip the entire folder. Open **index.html** in Chrome or Edge. Everything runs locally, including the skills map, images and PDFs. No installation, account, server or API key is needed.
+<h1 align="center">Rajvardhan Singh</h1>
 
-## Make an update in VS Code
+<p align="center">
+  <strong>Embedded Systems · VLSI · Robotics</strong><br>
+  Electronics and Communication Engineering · VIT Vellore
+</p>
 
-Open **portfolio.js**. Save your change, then refresh the browser. Keep a copy of the previous version. If a page goes blank after an edit, undo the last change and check commas and quotation marks. Use a curly apostrophe in text like “I’m” when writing inside single quotes. The fields accept trusted content. Use plain text and write &amp; for an ampersand in HTML.
+<p align="center">
+  <a href="https://rajvardhan28-ay11.github.io/"><strong>Explore the portfolio</strong></a> ·
+  <a href="https://rajvardhan28-ay11.github.io/projects.html">All projects</a> ·
+  <a href="https://rajvardhan28-ay11.github.io/skills.html">Skills map</a> ·
+  <a href="https://rajvardhan28-ay11.github.io/resume.html">Résumés</a> ·
+  <a href="https://www.linkedin.com/in/rajvardhan-singh-8b68a2306/">LinkedIn</a>
+</p>
 
-- **profile** stores your name, introduction, contact links and PDF filenames. Replace a PDF with a new copy using the same filename to update it everywhere. Check phone numbers and email addresses before sharing publicly.
-- **fields** controls the domain pages and searchable skill groups. Each group is a list with the topic first, a related project ID second, then one string per skill. Keep the project ID valid so the group links to its case study.
-- **experience** holds the entries in display order. Add a row with organisation, role, dates, description and an optional link.
-- **projects** drives the gallery and individual pages. Copy one complete object, change the values and separate neighbouring entries with a comma. A new project does not need another HTML file.
+I’m the Electrical Principal Engineer and Perception Lead at [Team Ojas Racing](https://rajvardhan28-ay11.github.io/project.html?id=ojas), VIT Vellore’s Formula Student EV team. If the dashboard stops showing battery charge, I can trace that reading across three interfaces. I check the CAN frame on the STM32, the SPI transfer to the ESP32 and the UART command sent to the display.
 
-## Example project
+You can follow that signal path in the dashboard demo, then explore how I test digital logic and control robots. Each case study links to the public source or a browser demo.
 
-Paste the following inside the projects array, above the first project. Replace the sample copy and URL before publishing.
+## Try a demo
+
+| Project | What to try |
+| --- | --- |
+| [Vehicle dashboard](https://rajvardhan28-ay11.github.io/project.html?id=hmi) | Toggle the leftmost bit of `0xA5`. The byte becomes `0x25`. Watch the orange MOSI trace at the first rising clock edge. |
+| [FPGA CNN accelerator](https://rajvardhan28-ay11.github.io/project.html?id=cnn) | Try sample **1**. The 8-bit model predicts **6**. Switch to sample **6** and compare the two handwritten inputs and their four pooled feature maps. |
+| [High-speed line follower](https://rajvardhan28-ay11.github.io/project.html?id=line) | Move the line to one side and watch the two wheel commands diverge. Press **Centre** to bring both back to 55%. |
+
+The demos run locally in the browser. The dashboard uses simulated data, the CNN runs the fixed-point software model, and the steering demo isolates the proportional term of the robot’s PID controller.
+
+## Engineering notes
+
+- **[Rear ECU firmware](https://rajvardhan28-ay11.github.io/project.html?id=ecu)** · How I used a three-state machine on the STM32H723 to sequence two motor-controller outputs with a 500 ms delay while keeping the main loop running.
+- **[ML for static timing analysis](https://rajvardhan28-ay11.github.io/project.html?id=timing)** · I compared predictions against OpenSTA across 424 paths. The model missed four critical paths and raised three false alarms. The case study shows where I still rely on timing reports.
+- **[Honda Mobile Power Pack](https://rajvardhan28-ay11.github.io/project.html?id=mpp)** · During my internship at Electrifuel, I wrote STM32 firmware to identify up to four battery packs on a CAN bus and report each pack’s status separately.
+
+[Competition results](https://rajvardhan28-ay11.github.io/achievements.html) · [Embedded Systems résumé (PDF)](https://rajvardhan28-ay11.github.io/Rajvardhan_Singh_Resume.pdf) · [VLSI résumé (PDF)](https://rajvardhan28-ay11.github.io/Rajvardhan_Singh_VLSI_Resume.pdf)
+
+## Run locally
+
+Download and extract the repository, or clone it with Git.
+
+```bash
+git clone https://github.com/rajvardhan28-ay11/rajvardhan28-ay11.github.io.git
+cd rajvardhan28-ay11.github.io
+```
+
+Open `index.html` in Chrome or Edge with JavaScript enabled. The site uses plain HTML, CSS and JavaScript. The demos, images, font and PDFs work offline without a build step or local server.
+
+## How the site works
+
+[portfolio.js](./portfolio.js) holds the content. [site.js](./site.js) builds the gallery and looks up each case study by the `id` in its URL. For example, `project.html?id=ojas` opens the Formula Student EV project.
+
+| File | What it controls |
+| --- | --- |
+| [map.js](./map.js) | Skill search and links from each topic to a project |
+| [visuals.js](./visuals.js) and [digits.js](./digits.js) | SVG diagrams, fixed-point inference, model weights and digit samples |
+| [demos/](./demos/) | Interactive [SPI](./demos/hmi.js), [steering](./demos/line.js) and [gaze calibration](./demos/eog.js) examples |
+| [motion.js](./motion.js) | Scene animations, the pause button and reduced-motion preferences |
+| [style.css](./style.css) and [icons.js](./icons.js) | Responsive layouts, typography, colours and icons |
+
+<details>
+<summary><strong>Edit the portfolio and add a project</strong></summary>
+
+Edit `portfolio.js`, save and refresh the browser.
+
+- `profile` contains the introduction, contact links and résumé filenames. Replace a PDF under its existing name to keep links working.
+- `fields` defines the three domains. Each skill group lists a topic, a valid project ID and the skills to display.
+- `experience` lists roles in display order. Each row contains the organisation, role, dates, description and optional link.
+- `achievements` uses rank `1` for first place, `2` for runner-up and `0` for participation. Set `project` to link a result to a case study.
+
+Add an object like this to the `projects` array. Replace the sample content before publishing. The gallery and detail page share this record.
 
 ```js
 {
-  id: 'new-project',
+  id: 'sensor-logger',
   field: 'embedded',
-  title: 'Your project title',
-  tech: 'STM32 · FreeRTOS',
+  title: 'Sensor data logger',
+  tech: 'STM32 · SPI · C',
   figure: 'board',
-  repo: 'your-username/your-repository',
-  summary: 'Explain the problem in one sentence.',
-  media: [
-    { src: 'assets/example/board.png', alt: 'Project board layout', caption: 'Board layout from the prototype.' }
-  ],
+  summary: 'A logger that timestamps sensor readings and streams them over UART.',
   notes: [
-    ['What I built', 'Describe your contribution.'],
-    ['How I tested it', 'Explain your setup and results.']
+    ['Acquisition', 'Describe how the firmware schedules each reading.'],
+    ['Validation', 'Explain how you checked for missed samples.']
   ]
 },
 ```
 
-- Use a unique lowercase ID with no spaces. Keep the same ID over time so old links work.
-- Choose embedded, vlsi or robotics for the field.
-- For a project without public code, remove the repo line. For a second repository, use `second` with the same owner/repository format. Set `repoLabel` if the linked repository covers one subsystem. For a specific source file inside a shared repository use `entry`, for example `Core/Src/energystate.c`. File links use the main branch.
-- Add `files` as an array of pairs, for example `[["Read the sensor", "src/sensor.c"]]`. These paths appear under Inside the code. Use paths exactly as shown in GitHub, including spaces.
-- For an interactive example without a public implementation use `demoSource` with the file path in this portfolio repository. Adding `repo` later will make it the primary link. The HMI, line follower and gaze comparison examples live in `demos/` and load on the project page.
-- Optional **media** is an array of image objects with a local `src`, descriptive `alt` text and a `caption`. The first image appears on project cards and the detail page adds selectable thumbnails and an enlarged image viewer. Keep image paths relative to index.html.
-- Figure choices include board, can, wave, hand, line, brain and battery. The timing, cnn and lights figures have project-specific data or demos.
-- To share a project, use the address shown when you open it, such as project.html?id=ojas.
+Use a unique, stable lowercase ID without spaces. Choose `embedded`, `vlsi` or `robotics` for the field. General figures include `board`, `can`, `wave`, `hand`, `line`, `brain` and `battery`.
 
-## Design files
+| Optional field | Usage |
+| --- | --- |
+| `repo`, `second`, `repoLabel` | Set repositories as `owner/repository`. Use a custom label for a subsystem. Omit `repo` for private code. |
+| `entry`, `files` | Point to a file on `main` or list labelled paths such as `[['Read sensor', 'src/sensor.c']]` under **Inside the code**. |
+| `demoSource` | Link a demo in this repository when the full source is private. A public `repo` takes precedence. |
+| `media` | Supply an array of objects with local `src`, descriptive `alt` and `caption`. The first image appears on the project card. |
 
-- **site.js** contains navigation, the homepage workbench and domain scenes, home-page shortcuts, searchable project gallery, project pages and expanded About story.
-- **map.js** powers the searchable domain-based skills lab. **visuals.js** draws the project graphics and interactive demos.
-- **style.css** controls typography, colours and mobile layouts. **icons.js** holds the logo and social icons.
-- **board.webp**, **chip.webp**, **rover.webp** and **car.webp** are illustrative renders. Replace with your own pictures using the same names. The project case studies also use the supplied STA plots and traffic-controller diagram under `assets`.
+Before publishing, open the new case study from the gallery, check its source links and test both résumé downloads. GitHub Pages publishes from `main`. Keep `index.html` at the root and asset paths relative. Keep the academic CV excluded from the public site.
 
-## Publish your edits
+</details>
 
-The personal site is hosted with GitHub Pages at **https://rajvardhan28-ay11.github.io/** from the repository’s `main` branch. Push website changes to `main`. GitHub Pages will publish them automatically. Keep `index.html` at the repository root and preserve relative asset paths.
-
-The UTRIP academic CV is intentionally excluded from the published site and ignored by Git. The Embedded Systems and VLSI résumés are linked from the site.
-
-
-## Racing theme
-
-- Edit the profile, projects, skills and experience in `portfolio.js`. Edit `profile.intro` for Home and About, and each field’s `summary` for its introduction and skill map. The field links open separate pages. Each View projects button opens the gallery filtered by field.
-- The homepage illustration in `lab.webp` shows a robot placing a chip on a circuit board. Its interactive labels are defined in `workbench()` in `site.js`. The running Formula Student car appears on the Embedded and About pages. The SPI demo is on the vehicle HMI project page. The Team Ojas project uses a CAN diagram. The animations are in `motion.js`. Motion follows the device preference and the header pause button.
-- The interactive model in `visuals.js` reads the 8-bit weights and example images in `digits.js`. The browser reproduces the fixed-point reference algorithm. This is a software demonstration. The ECU, display and battery examples explain the signal sequence without connecting to the vehicle.
-- The local Barlow Condensed font is distributed under the license in `Barlow-OFL.txt`.
-
-## Updating achievements
-
-Each entry in the achievements array at the end of portfolio.js appears on the Achievements page. Use rank 1 for first place, 2 for runner-up and 0 for participation. Event, meet, venue and story are plain text. Add an optional project ID to link to a related case study. The filters and medals update automatically.
+The site uses Barlow Condensed under the [SIL Open Font License](./Barlow-OFL.txt).
